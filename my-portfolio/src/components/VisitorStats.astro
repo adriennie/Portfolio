@@ -1,0 +1,19 @@
+---
+// Counts page views with GoatCounter: no cookies and no visitor profiles. Off until a code is set
+// in data/site.js, and always off for visitors whose browser asks not to be tracked.
+import { goatcounterCode } from '../data/site.js';
+
+const endpoint = `https://${goatcounterCode}.goatcounter.com/count`;
+---
+
+{goatcounterCode && (
+	<script is:inline define:vars={{ endpoint }}>
+		if (!navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+			const script = document.createElement('script');
+			script.async = true;
+			script.src = 'https://gc.zgo.at/count.js';
+			script.dataset.goatcounter = endpoint;
+			document.head.append(script);
+		}
+	</script>
+)}

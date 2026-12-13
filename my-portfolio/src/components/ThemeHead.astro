@@ -1,0 +1,32 @@
+---
+// Goes in every page's <head>: applies the saved theme before the first paint and switches on
+// page transitions. Buttons call window.toggleTheme(); "themechange" tells React about it.
+---
+
+<meta name="theme-color" content="#0d1433" />
+<style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<script is:inline>
+	(() => {
+		const root = document.documentElement;
+		const apply = (theme) => {
+			root.dataset.theme = theme;
+			document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#2b51ea' : '#0d1433';
+		};
+		let saved = null;
+		try { saved = localStorage.getItem('portfolio-theme'); } catch { /* Storage can be blocked. */ }
+		apply(saved === 'light' ? 'light' : 'dark');
+		window.toggleTheme = () => {
+			const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+			apply(theme);
+			try { localStorage.setItem('portfolio-theme', theme); } catch { /* The theme still works for this page. */ }
+			window.dispatchEvent(new Event('themechange'));
+		};
+		// Keep other open tabs, and pages restored by the Back button, on the same theme.
+		const sync = () => {
+			try { apply(localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark'); } catch { return; }
+			window.dispatchEvent(new Event('themechange'));
+		};
+		window.addEventListener('storage', (event) => { if (event.key === 'portfolio-theme') sync(); });
+		window.addEventListener('pageshow', (event) => { if (event.persisted) sync(); });
+	})();
+</script>

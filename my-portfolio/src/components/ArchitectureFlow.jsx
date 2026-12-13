@@ -18,7 +18,7 @@ export function parseSteps(architecture) {
 
 function Connector({ index, reducedMotion }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 40 24" className="mx-auto h-6 w-10 flex-none rotate-90 text-accent-400/70 lg:mx-0 lg:h-6 lg:w-10 lg:self-center lg:rotate-0">
+    <svg aria-hidden="true" viewBox="0 0 40 24" className="mx-auto h-6 w-10 flex-none rotate-90 text-link lg:mx-0 lg:h-6 lg:w-10 lg:self-center lg:rotate-0">
       <motion.path
         d="M2 12 H32 M26 6 L33 12 L26 18"
         fill="none"
@@ -35,7 +35,7 @@ function Connector({ index, reducedMotion }) {
   );
 }
 
-export default function ArchitectureFlow({ architecture }) {
+export default function ArchitectureFlow({ architecture, language }) {
   const reducedMotion = useReducedMotion();
   const steps = parseSteps(architecture);
   const heading = architecture.split('\n')[0].replace(/:$/, '');
@@ -43,7 +43,7 @@ export default function ArchitectureFlow({ architecture }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">{heading} · hover or focus a stage</p>
+      <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted">{heading}</p>
       <ol className="flex flex-col lg:flex-row lg:items-stretch" aria-label={heading}>
         {steps.map((step, index) => (
           <React.Fragment key={step.label}>
@@ -61,11 +61,11 @@ export default function ArchitectureFlow({ architecture }) {
                 onFocus={() => setActive(index)}
                 onClick={() => setActive(index)}
                 aria-pressed={active === index}
-                className={`flex h-full w-full flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-colors ${active === index ? 'border-accent-400/60 bg-accent-500/10 shadow-lg shadow-accent-950/40' : 'border-accent-950/60 bg-[#030408] hover:border-accent-500/30'}`}
+                className={`flex h-full w-full flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-colors ${active === index ? 'border-accent-400/60 bg-accent-600/10 shadow-lg shadow-accent-500/10' : 'border-line bg-mist hover:border-accent-500/30'}`}
               >
-                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full border border-accent-500/30 bg-accent-500/10 text-[10px] font-mono text-accent-300">{String(index + 1).padStart(2, '0')}</span>
-                <span className="text-sm font-semibold text-white">{step.label}</span>
-                <span className="text-[11px] leading-relaxed text-slate-400 lg:hidden">{step.detail}</span>
+                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full border border-accent-500/30 bg-accent-600/10 text-[10px] font-mono text-link">{String(index + 1).padStart(2, '0')}</span>
+                <span className="text-sm font-semibold text-ink">{step.label}</span>
+                <span className="text-[11px] leading-relaxed text-muted lg:hidden">{step.detail}</span>
               </button>
             </motion.li>
           </React.Fragment>
@@ -76,10 +76,10 @@ export default function ArchitectureFlow({ architecture }) {
         initial={reducedMotion ? false : { opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="hidden rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 font-mono text-xs leading-relaxed text-slate-300 lg:block"
+        className="hidden rounded-2xl border border-line bg-mist px-4 py-3 font-mono text-xs leading-relaxed text-soft lg:block"
         aria-live="polite"
       >
-        <span className="text-accent-300">{steps[active].label} →</span> {steps[active].detail}
+        <span className="text-link">{steps[active].label} →</span> {steps[active].detail}
       </motion.p>
     </div>
   );

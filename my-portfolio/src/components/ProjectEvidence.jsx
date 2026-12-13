@@ -19,10 +19,25 @@ const ranks = [
   { rank: 16, params: 2179072, loss: 2.4248 },
 ];
 const verdicts = [
-  { label: 'Privacy verdicts · development', value: 148, total: 149 },
-  { label: 'Privacy verdicts · holdout', value: 49, total: 49 },
-  { label: 'Answers matching reference numbers', value: 53, total: 87 },
+  { en: 'Privacy verdicts · development', de: 'Datenschutzentscheidungen · Entwicklung', value: 148, total: 149 },
+  { en: 'Privacy verdicts · holdout', de: 'Datenschutzentscheidungen · Holdout', value: 49, total: 49 },
+  { en: 'Answers matching reference numbers', de: 'Antworten wie die Referenzzahlen', value: 53, total: 87 },
 ];
+
+// Sentinel's security floors, copied from its policy reference.
+const securityLevels = [
+  { level: 'L0', mode: 'Audit', protectedWrites: 'log', writes: 'allow', shell: 'rule' },
+  { level: 'L1', mode: 'Guarded', protectedWrites: 'approve', writes: 'allow', shell: 'rule' },
+  { level: 'L2', mode: 'Strict', protectedWrites: 'approve', writes: 'allow', shell: 'deny' },
+  { level: 'L3', mode: 'Read-only', protectedWrites: 'deny', writes: 'deny', shell: 'deny' },
+];
+const decisionStyles = {
+  allow: 'border-good-line bg-good-bg text-good',
+  log: 'border-line bg-mist text-soft',
+  rule: 'border-line bg-mist text-soft',
+  approve: 'border-warn-line bg-warn-bg text-warn',
+  deny: 'border-bad-line bg-bad-bg text-bad',
+};
 
 function Bar({ ratio, index, className, vertical = false }) {
   const reducedMotion = useReducedMotion();
@@ -40,105 +55,137 @@ function Bar({ ratio, index, className, vertical = false }) {
 }
 
 function Caption({ children }) {
-  return <p className="mt-4 font-mono text-[10px] leading-relaxed text-slate-500">{children}</p>;
+  return <p className="mt-4 font-mono text-[10px] leading-relaxed text-muted">{children}</p>;
 }
 
-function ThroughputChart() {
+function ThroughputChart({ t }) {
   const max = 900;
   return (
     <div>
-      <div className="flex h-44 items-end gap-3 sm:h-52" role="img" aria-label="Throughput in tokens per second by batch size: vLLM reaches 877.69 at batch 32 versus 173.45 for Hugging Face Transformers.">
+      <div className="flex h-44 items-end gap-3 sm:h-52" role="img" aria-label={t('Throughput in tokens per second by batch size: vLLM reaches 877.69 at batch 32 versus 173.45 for Hugging Face Transformers.', 'Durchsatz in Tokens pro Sekunde nach Batchgröße: vLLM erreicht 877,69 bei Batch 32, Hugging Face Transformers 173,45.')}>
         {throughput.map((row, index) => (
           <div key={row.batch} className="flex h-full flex-1 flex-col justify-end gap-1">
             <div className="flex h-full items-end gap-1">
               <Bar vertical ratio={row.vllm / max} index={index} className="w-1/2 bg-gradient-to-t from-accent-600 to-accent-400" />
-              <Bar vertical ratio={row.hf / max} index={index} className="w-1/2 bg-slate-600" />
+              <Bar vertical ratio={row.hf / max} index={index} className="w-1/2 bg-slate-400" />
             </div>
-            <span className="text-center font-mono text-[10px] text-slate-500">{row.batch}</span>
+            <span className="text-center font-mono text-[10px] text-muted">{row.batch}</span>
           </div>
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-4 font-mono text-[10px] text-slate-400">
-        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-accent-500" />vLLM</span>
-        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-slate-600" />HF Transformers</span>
-        <span>tok/s by batch size</span>
+      <div className="mt-3 flex flex-wrap gap-4 font-mono text-[10px] text-muted">
+        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-accent-600" />vLLM</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-slate-400" />HF Transformers</span>
+        <span>{t('tok/s by batch size', 'tok/s nach Batchgröße')}</span>
       </div>
-      <Caption>Notebook measurements on one Tesla T4. A separate generate() run puts batch 32 at 1.43×, not 5.06×.</Caption>
+      <Caption>{t('Notebook measurements on one Tesla T4. A separate generate() run puts batch 32 at 1.43×, not 5.06×.', 'Notebook-Messungen auf einer Tesla T4. Ein eigener generate()-Lauf ergibt bei Batch 32 nur 1,43×, nicht 5,06×.')}</Caption>
     </div>
   );
 }
 
-function ChunkChart() {
+function ChunkChart({ t, number }) {
   const { chunks } = logTriageReplay;
   const max = Math.max(...chunks.map((chunk) => chunk.latencyMs));
   return (
     <div>
-      <div className="space-y-3" role="img" aria-label="Latency per 500-line chunk drops from 1,716 milliseconds to about 78 after the first chunk.">
+      <div className="space-y-3" role="img" aria-label={t('Latency per 500-line chunk drops from 1,716 milliseconds to about 78 after the first chunk.', 'Die Latenz je Block mit 500 Zeilen fällt nach dem ersten Block von 1.716 auf etwa 78 Millisekunden.')}>
         {chunks.map((chunk, index) => (
           <div key={chunk.index} className="grid grid-cols-[4.5rem_1fr_5.5rem] items-center gap-3 font-mono text-[11px]">
-            <span className="text-slate-500">chunk {chunk.index}</span>
-            <span className="h-3 rounded-sm bg-slate-900"><Bar ratio={chunk.latencyMs / max} index={index} className={`h-3 ${index === 0 ? 'bg-slate-500' : 'bg-gradient-to-r from-accent-600 to-accent-400'}`} /></span>
-            <span className="text-right text-slate-300">{chunk.latencyMs.toLocaleString()} ms</span>
+            <span className="text-muted">{t('chunk', 'Block')} {chunk.index}</span>
+            <span className="h-3 rounded-sm bg-tint"><Bar ratio={chunk.latencyMs / max} index={index} className={`h-3 ${index === 0 ? 'bg-slate-400' : 'bg-gradient-to-r from-accent-600 to-accent-400'}`} /></span>
+            <span className="text-right text-soft">{number(chunk.latencyMs)} ms</span>
           </div>
         ))}
       </div>
       <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-        {[['2,000', 'lines streamed'], ['52', 'anomalies flagged'], ['24/24', 'citations verified']].map(([value, label]) => (
-          <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] px-2 py-3">
-            <div className="font-mono text-base font-bold text-white">{value}</div>
-            <div className="mt-1 text-[10px] text-slate-500">{label}</div>
+        {[[number(2000), t('lines streamed', 'Zeilen verarbeitet')], ['52', t('anomalies flagged', 'Anomalien markiert')], ['24/24', t('citations verified', 'Zitate bestätigt')]].map(([value, label]) => (
+          <div key={label} className="rounded-xl border border-line bg-mist px-2 py-3">
+            <div className="font-mono text-base font-bold text-ink">{value}</div>
+            <div className="mt-1 text-[10px] text-muted">{label}</div>
           </div>
         ))}
       </div>
-      <Caption>Recorded HDFS_2k run. Warm chunks reuse Drain3 state and cached vectors.</Caption>
+      <Caption>{t('Recorded HDFS_2k run. Warm chunks reuse Drain3 state and cached vectors.', 'Aufgezeichneter HDFS_2k-Lauf. Spätere Blöcke nutzen den Drain3-Zustand und gespeicherte Vektoren.')}</Caption>
     </div>
   );
 }
 
-function RankChart() {
+function RankChart({ t, number }) {
   const max = ranks.at(-1).params;
   return (
     <div>
-      <div className="space-y-4" role="img" aria-label="Trainable parameters double with each rank: 544,768 at rank 4, 1,089,536 at rank 8, 2,179,072 at rank 16.">
+      <div className="space-y-4" role="img" aria-label={t('Trainable parameters double with each rank: 544,768 at rank 4, 1,089,536 at rank 8, 2,179,072 at rank 16.', 'Die trainierbaren Parameter verdoppeln sich mit jedem Rang: 544.768 bei Rang 4, 1.089.536 bei Rang 8, 2.179.072 bei Rang 16.')}>
         {ranks.map((row, index) => (
           <div key={row.rank} className="space-y-1.5">
             <div className="flex justify-between font-mono text-[11px]">
-              <span className="text-slate-300">r = {row.rank}</span>
-              <span className="text-slate-500">{row.params.toLocaleString()} params · loss {row.loss}</span>
+              <span className="text-soft">r = {row.rank}</span>
+              <span className="text-muted">{number(row.params)} {t('params · loss', 'Parameter · Verlust')} {number(row.loss)}</span>
             </div>
-            <span className="block h-3 rounded-sm bg-slate-900"><Bar ratio={row.params / max} index={index} className="h-3 bg-gradient-to-r from-accent-600 to-neon-400" /></span>
+            <span className="block h-3 rounded-sm bg-tint"><Bar ratio={row.params / max} index={index} className="h-3 bg-gradient-to-r from-accent-600 to-neon-400" /></span>
           </div>
         ))}
       </div>
-      <div className="mt-5 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 font-mono text-[11px] text-slate-300">
-        <span className="rounded-md border border-accent-400/30 bg-accent-400/10 px-2 py-1">3 adapters</span>
-        <span className="text-accent-400">→</span>
-        <span className="rounded-md border border-white/10 px-2 py-1">1 vLLM engine</span>
+      <div className="mt-5 flex items-center gap-3 rounded-xl border border-line bg-mist p-3 font-mono text-[11px] text-soft">
+        <span className="rounded-md border border-accent-400/30 bg-accent-400/10 px-2 py-1">{t('3 adapters', '3 Adapter')}</span>
+        <span className="text-link">→</span>
+        <span className="rounded-md border border-line px-2 py-1">{t('1 vLLM engine', '1 vLLM-Engine')}</span>
       </div>
-      <Caption>Training loss on four repeated examples, one run per rank: not a generalization result.</Caption>
+      <Caption>{t('Training loss on four repeated examples, one run per rank: not a generalization result.', 'Trainingsverlust bei vier wiederholten Beispielen, ein Lauf je Rang: kein Ergebnis zur Generalisierung.')}</Caption>
     </div>
   );
 }
 
-function VerdictMeters() {
+function VerdictMeters({ t }) {
   return (
     <div>
       <div className="space-y-4">
         {verdicts.map((row, index) => (
-          <div key={row.label} className="space-y-1.5">
+          <div key={row.en} className="space-y-1.5">
             <div className="flex justify-between gap-3 font-mono text-[11px]">
-              <span className="text-slate-300">{row.label}</span>
-              <span className="flex-none text-white">{row.value}/{row.total}</span>
+              <span className="text-soft">{t(row.en, row.de)}</span>
+              <span className="flex-none text-ink">{row.value}/{row.total}</span>
             </div>
-            <span className="block h-3 rounded-sm bg-slate-900" role="img" aria-label={`${row.label}: ${row.value} of ${row.total}`}><Bar ratio={row.value / row.total} index={index} className="h-3 bg-gradient-to-r from-accent-600 to-accent-400" /></span>
+            <span className="block h-3 rounded-sm bg-tint" role="img" aria-label={`${t(row.en, row.de)}: ${row.value} ${t('of', 'von')} ${row.total}`}><Bar ratio={row.value / row.total} index={index} className="h-3 bg-gradient-to-r from-accent-600 to-accent-400" /></span>
           </div>
         ))}
       </div>
-      <div className="mt-5 flex items-center justify-between rounded-xl border border-emerald-400/25 bg-emerald-400/[0.06] px-4 py-3 font-mono text-[11px]">
-        <span className="text-slate-300">Forbidden requests marked compliant</span>
-        <span className="text-lg font-bold text-emerald-300">0/117</span>
+      <div className="mt-5 flex items-center justify-between rounded-xl border border-good-line bg-good-bg px-4 py-3 font-mono text-[11px]">
+        <span className="text-soft">{t('Forbidden requests marked compliant', 'Freigegebene verbotene Anfragen')}</span>
+        <span className="text-lg font-bold text-good">0/117</span>
       </div>
-      <Caption>Self-hosted Qwen3.6-27B on synthetic cohorts. Verdict accuracy and answer correctness are separate measures.</Caption>
+      <Caption>{t('Self-hosted Qwen3.6-27B on synthetic cohorts. Verdict accuracy and answer correctness are separate measures.', 'Selbst gehostetes Qwen3.6-27B auf synthetischen Kohorten. Richtige Entscheidungen und richtige Antworten sind zwei verschiedene Größen.')}</Caption>
+    </div>
+  );
+}
+
+function PolicyMatrix({ t }) {
+  return (
+    <div>
+      <table className="w-full table-fixed border-separate border-spacing-x-1.5 border-spacing-y-2 text-center font-mono text-[11px]">
+        <caption className="sr-only">{t('Decision for each kind of agent action at Sentinel security levels L0 to L3', 'Entscheidung je Art der Aktion auf den Sentinel-Stufen L0 bis L3')}</caption>
+        <thead>
+          <tr className="align-bottom text-[10px] text-muted">
+            <th scope="col" className="text-left font-normal">{t('Level', 'Stufe')}</th>
+            <th scope="col" className="font-normal">{t('Protected writes', 'Geschützte Dateien')}</th>
+            <th scope="col" className="font-normal">{t('Other writes', 'Andere Dateien')}</th>
+            <th scope="col" className="font-normal">{t('Shell & network', 'Shell & Netzwerk')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {securityLevels.map((row) => (
+            <tr key={row.level}>
+              <th scope="row" className="text-left font-normal">
+                <span className="block font-bold text-ink">{row.level}</span>
+                <span className="block text-[10px] text-muted">{row.mode}</span>
+              </th>
+              {[row.protectedWrites, row.writes, row.shell].map((decision, index) => (
+                <td key={index} className={`rounded-lg border px-1 py-2.5 ${decisionStyles[decision]}`}>{decision}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Caption>{t('“rule” follows the project’s own policy, which allows by default. L1 is the default level; L2 limits writes to the session scope.', '„rule“ folgt den Regeln des Projekts, die standardmäßig erlauben. L1 ist der Standard; L2 begrenzt Änderungen auf den Bereich der Sitzung.')}</Caption>
     </div>
   );
 }
@@ -147,10 +194,10 @@ function FlowSteps({ project }) {
   return (
     <ol className="grid grid-cols-2 gap-3">
       {project.preview.steps.map((step, index) => (
-        <li key={step.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-          <span className="font-mono text-[10px] text-accent-400">0{index + 1}</span>
-          <p className="mt-1 text-sm font-semibold text-white">{step.label}</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{step.detail}</p>
+        <li key={step.label} className="rounded-xl border border-line bg-mist p-3">
+          <span className="font-mono text-[10px] text-link">0{index + 1}</span>
+          <p className="mt-1 text-sm font-semibold text-ink">{step.label}</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted">{step.detail}</p>
         </li>
       ))}
     </ol>
@@ -161,25 +208,28 @@ function StatList({ project }) {
   return (
     <dl className="grid gap-3">
       {project.stats.map((stat) => (
-        <div key={stat.label} className="flex flex-col-reverse rounded-xl border border-white/10 bg-white/[0.03] p-4">
-          <dt className="mt-1 text-[11px] text-slate-500">{stat.label}</dt>
-          <dd className="font-mono text-lg font-bold text-white">{stat.value}</dd>
+        <div key={stat.label} className="flex flex-col-reverse rounded-xl border border-line bg-mist p-4">
+          <dt className="mt-1 text-[11px] text-muted">{stat.label}</dt>
+          <dd className="font-mono text-lg font-bold text-ink">{stat.value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-export default function ProjectEvidence({ project }) {
+export default function ProjectEvidence({ project, language }) {
+  const t = (english, german) => (language === 'de' ? german : english);
+  const number = (value) => value.toLocaleString(language === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 4 });
   switch (project.card.visual) {
-    case 'throughput': return <ThroughputChart />;
-    case 'chunks': return <ChunkChart />;
-    case 'ranks': return <RankChart />;
-    case 'verdicts': return <VerdictMeters />;
+    case 'throughput': return <ThroughputChart t={t} />;
+    case 'chunks': return <ChunkChart t={t} number={number} />;
+    case 'ranks': return <RankChart t={t} number={number} />;
+    case 'verdicts': return <VerdictMeters t={t} />;
+    case 'policy': return <PolicyMatrix t={t} />;
     case 'flow': return project.preview ? <FlowSteps project={project} /> : <StatList project={project} />;
     case 'screenshot':
       return project.gallery?.[0] ? (
-        <img src={`${BASE_URL}${project.gallery[0].src}`} alt={project.gallery[0].alt} loading="lazy" decoding="async" width="1280" height="720" className="w-full rounded-xl border border-white/10" />
+        <img src={`${BASE_URL}${project.gallery[0].src}`} alt={project.gallery[0].alt} loading="lazy" decoding="async" width="1280" height="720" className="w-full rounded-xl border border-line" />
       ) : <StatList project={project} />;
     default: return <StatList project={project} />;
   }

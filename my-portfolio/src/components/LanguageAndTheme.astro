@@ -1,0 +1,11 @@
+---
+// Language link and theme button for pages outside the home page. Sits on the blue stage.
+const { language, otherHref } = Astro.props;
+const german = language === 'de';
+const button = 'grid h-11 w-11 flex-none place-items-center rounded-full border border-white/50 text-xs font-bold transition-colors hover:bg-white/15';
+---
+
+<a href={otherHref} hreflang={german ? 'en' : 'de'} lang={german ? 'en' : 'de'} aria-label={german ? 'Read this page in English' : 'Diese Seite auf Deutsch lesen'} class={button}>{german ? 'EN' : 'DE'}</a>
+<button type="button" onclick="toggleTheme()" aria-label={german ? 'Zwischen dunklem und hellem Design wechseln' : 'Switch between dark and light theme'} class={button}>
+	<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" /></svg>
+</button>

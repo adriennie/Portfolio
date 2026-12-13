@@ -1,0 +1,46 @@
+---
+// One blog post. The text comes from content/posts/<slug>/<language>.md.
+import { render } from 'astro:content';
+import PageHead from '../components/PageHead.astro';
+import LanguageAndTheme from '../components/LanguageAndTheme.astro';
+import { homeHref, postHref, projectHref } from '../lib/links.js';
+import { readingMinutes } from '../lib/posts.js';
+import '../styles/global.css';
+
+const { post, language = 'en' } = Astro.props;
+const entry = post[language];
+const { title, summary, note, date, project } = entry.data;
+const { Content } = await render(entry);
+const t = (english, german) => (language === 'de' ? german : english);
+const links = { en: postHref(post.slug, 'en'), de: postHref(post.slug, 'de') };
+const dateText = date.toLocaleDateString(language === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<html lang={language} data-theme="dark">
+	<head>
+		<PageHead title={title} description={summary} image={`post-${language}-${post.slug}`} language={language} links={links} />
+	</head>
+	<body class="min-h-screen overflow-x-hidden font-sans text-ink">
+		<div class="rounded-b-[2.5rem] bg-gradient-to-b from-stage-from to-stage-to text-white sm:rounded-b-[4rem]">
+			<div class="mx-auto w-full max-w-3xl space-y-12 px-4 pb-16 pt-7 sm:px-6 sm:pb-20 sm:pt-10">
+				<nav class="flex items-center justify-between gap-3">
+					<a href={homeHref('writing')} class="inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:underline"><span aria-hidden="true">←</span> {t('Back to my site', 'Zurück zur Startseite')}</a>
+					<div class="flex items-center gap-2"><LanguageAndTheme language={language} otherHref={links[language === 'de' ? 'en' : 'de']} /></div>
+				</nav>
+				<header class="space-y-5">
+					<p class="-rotate-1 font-hand text-3xl font-bold">{note}</p>
+					<h1 class="font-display text-[clamp(2.1rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{title}</h1>
+					<p class="text-sm"><time datetime={date.toISOString().slice(0, 10)}>{dateText}</time> · {readingMinutes(entry)} {t('min read', 'Min. Lesezeit')}</p>
+				</header>
+			</div>
+		</div>
+
+		<main class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+			<article class="post"><Content /></article>
+			<div class="mt-14 flex flex-wrap gap-3 border-t border-line pt-8">
+				<a href={projectHref(project, language)} class="inline-flex min-h-11 items-center rounded-full bg-accent-600 px-5 text-sm font-bold text-white transition-colors hover:bg-accent-700">{t('See the project', 'Zum Projekt')} →</a>
+				<a href={homeHref('writing')} class="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-sm font-medium text-ink transition-colors hover:border-accent-500 hover:text-link">{t('More writing', 'Weitere Texte')}</a>
+			</div>
+		</main>
+	</body>
+</html>

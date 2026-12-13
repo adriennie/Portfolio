@@ -1,0 +1,8 @@
+---
+import PostPage from '../../layouts/PostPage.astro';
+import { getPosts } from '../../lib/posts.js';
+
+export const getStaticPaths = async () => (await getPosts()).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+---
+
+<PostPage post={Astro.props.post} language="en" />
