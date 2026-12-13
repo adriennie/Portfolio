@@ -1,62 +1,5 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-
-// Splits "5,781.4 lines/s" into prefix, number and suffix so only the number animates.
-function parseLeadingNumber(value) {
-  const match = String(value).match(/^([^\d]*?)(\d[\d,]*(?:\.\d+)?)(.*)$/s);
-  if (!match) return null;
-  const [, prefix, raw, suffix] = match;
-  // Lists and ranges ("r = 4, 8, 16", "0.51 → 0.69") read wrong mid-count, so only single numbers animate.
-  if (/\d/.test(suffix)) return null;
-  // Single-digit whole numbers ("7 days", "Project 1") gain nothing from counting.
-  if (!raw.includes('.') && Number(raw.replace(/,/g, '')) < 10) return null;
-  const decimals = raw.includes('.') ? raw.split('.')[1].length : 0;
-  return { prefix, suffix, target: Number(raw.replace(/,/g, '')), decimals, grouped: raw.includes(',') };
-}
-
-function formatNumber(number, { decimals, grouped }) {
-  return number.toLocaleString('en-US', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-    useGrouping: grouped,
-  });
-}
-
-// Counts the leading number of a stat up from zero the first time it scrolls into view.
-export function CountUp({ value, duration = 1100, className }) {
-  const reducedMotion = useReducedMotion();
-  const ref = useRef(null);
-  const parsed = parseLeadingNumber(value);
-  const [display, setDisplay] = useState(value);
-
-  useIsoLayoutEffect(() => {
-    if (!parsed || reducedMotion || parsed.target === 0) return undefined;
-    setDisplay(`${parsed.prefix}${formatNumber(0, parsed)}${parsed.suffix}`);
-    let frame;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      const tick = (now) => {
-        const progress = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setDisplay(`${parsed.prefix}${formatNumber(parsed.target * eased, parsed)}${parsed.suffix}`);
-        if (progress < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
-    if (ref.current) observer.observe(ref.current);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [value, reducedMotion]);
-
-  return (
-    <span ref={ref} className={className} aria-label={String(value)}>
-      <span aria-hidden="true">{display}</span>
-    </span>
-  );
-}
 
 // Pulls its child slightly toward the pointer and springs back on leave. Pointer devices only.
 export function Magnetic({ children, strength = 0.25, className = 'inline-flex' }) {
@@ -165,77 +108,34 @@ export function MaskReveal({ children, delay = 0, className = '' }) {
   );
 }
 
-// Editorial section header: mono index label plus a masked display heading.
-export function SectionHeading({ index, label, title, accent, intro, id }) {
+// Section title with a handwritten remark beside it.
+export function SectionHeading({ title, note, intro }) {
   return (
     <header className="max-w-4xl space-y-4">
-      <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-slate-400">
-        <span className="text-accent-400">{index}</span>
-        <span className="h-px w-10 bg-white/20" aria-hidden="true" />
-        {label}
-      </p>
-      <h2 id={id} className="font-display text-[clamp(2.25rem,6vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-white">
-        <MaskReveal>{title}</MaskReveal>
-        {accent && <MaskReveal delay={0.08} className="neon-glow text-neon-400">{accent}</MaskReveal>}
-      </h2>
-      {intro && <p className="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{intro}</p>}
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+        <h2 className="font-display text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
+          <MaskReveal>{title}</MaskReveal>
+        </h2>
+        {note && <p className="-rotate-2 pb-1 font-hand text-xl font-bold text-hot sm:text-2xl">{note}</p>}
+      </div>
+      {intro && <p className="max-w-2xl text-base leading-relaxed text-soft">{intro}</p>}
     </header>
   );
 }
 
-// Letters slide up from below a mask one after another, then settle.
-export function KineticText({ text, className = '', delay = 0, stagger = 0.045 }) {
-  const reducedMotion = useReducedMotion();
-  return (
-    <span className={`inline-flex overflow-hidden pb-[0.06em] ${className}`} aria-label={text}>
-      {Array.from(text).map((char, index) => (
-        <motion.span
-          key={`${char}-${index}`}
-          aria-hidden="true"
-          className="inline-block whitespace-pre"
-          initial={reducedMotion ? false : { y: '110%', scaleY: 1.25 }}
-          animate={{ y: '0%', scaleY: 1 }}
-          transition={{ duration: 0.7, delay: delay + index * stagger, ease: [0.2, 0.85, 0.25, 1] }}
-          style={{ transformOrigin: '50% 100%' }}
-        >
-          {char}
-        </motion.span>
-      ))}
-    </span>
-  );
+// Pink selection box with corner handles, like an object selected in a design tool.
+export function FrameHandles() {
+  return ['-left-1.5 -top-1.5', '-right-1.5 -top-1.5', '-bottom-1.5 -left-1.5', '-bottom-1.5 -right-1.5'].map((corner) => (
+    <span key={corner} aria-hidden="true" className={`absolute h-3 w-3 bg-hot ${corner}`} />
+  ));
 }
 
-// Tilts toward the pointer with a soft highlight under it; springs back on leave. Mouse only.
-export function TiltSurface({ children, className = '', max = 6 }) {
-  const reducedMotion = useReducedMotion();
-  const ref = useRef(null);
-  const onMove = (event) => {
-    if (reducedMotion || event.pointerType !== 'mouse' || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
-    ref.current.style.transform = `perspective(1100px) rotateX(${(0.5 - y) * max}deg) rotateY(${(x - 0.5) * max}deg)`;
-    ref.current.style.setProperty('--glow-x', `${x * 100}%`);
-    ref.current.style.setProperty('--glow-y', `${y * 100}%`);
-  };
-  const reset = () => {
-    if (!ref.current) return;
-    ref.current.style.transform = '';
-  };
+export function SelectionFrame({ children }) {
   return (
-    <div
-      ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={reset}
-      className={`relative [transform-style:preserve-3d] ${className}`}
-      style={{ transition: 'transform 420ms cubic-bezier(0.22, 1.2, 0.36, 1)' }}
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 [.group:hover_&]:opacity-100"
-        style={{ background: 'radial-gradient(420px circle at var(--glow-x, 50%) var(--glow-y, 50%), rgba(94,143,255,0.12), transparent 60%)' }}
-      />
+    <span className="relative mx-[0.12em] inline-block -rotate-2 border-[3px] border-hot px-[0.18em] pb-[0.08em] text-hot">
       {children}
-    </div>
+      <FrameHandles />
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="absolute -bottom-[0.5em] right-[8%] h-[0.62em] w-[0.62em] text-ink"><path d="M3 2l18 8.5-8 2.2L9.5 21z" fill="currentColor" stroke="var(--color-page)" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+    </span>
   );
 }

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { logTriageReplay } from '../data/logTriageReplay.js';
 
+import { projectHref } from '../lib/links.js';
+
 const BASE_URL = `${import.meta.env.BASE_URL}/`;
 
 const benchmarkData = {
@@ -27,7 +29,7 @@ const virtualFiles = [
   'contact.sh',
 ];
 
-const availableSections = ['home', 'about', 'skills', 'certificates', 'projects', 'terminal', 'contact'];
+const availableSections = ['home', 'writing', 'about', 'skills', 'certificates', 'projects', 'terminal', 'contact'];
 
 const commandList = [
   'help', 'run', 'bench', 'about', 'focus', 'skills', 'benchmark', 'lora', 'triage', 'methods',
@@ -61,16 +63,15 @@ export default function PortfolioTerminal({
   const [isMaximized, setIsMaximized] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const endRef = useRef(null);
+  const outputRef = useRef(null);
   const inputRef = useRef(null);
 
   const t = (en, de) => (language === 'de' ? de : en);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      block: 'nearest',
-    });
+    // Scroll the terminal's own output, never the page around it.
+    const output = outputRef.current;
+    output?.scrollTo({ top: output.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, [history]);
 
   useEffect(() => {
@@ -133,7 +134,7 @@ export default function PortfolioTerminal({
       heading: t('Replaying recorded stream run · Loghub HDFS_2k', 'Wiedergabe des aufgezeichneten Stream-Laufs · Loghub HDFS_2k'),
       lines,
       chips: ['triage', 'bench --batch 32', 'goto projects'],
-      links: [{ label: t('Open interactive replay ↗', 'Interaktive Wiedergabe öffnen ↗'), href: `${BASE_URL}projects/log-triage#results` }],
+      links: [{ label: t('Open interactive replay ↗', 'Interaktive Wiedergabe öffnen ↗'), href: `${projectHref('log-triage', language)}#results` }],
     }, 260);
   };
 
@@ -149,7 +150,7 @@ export default function PortfolioTerminal({
         `→ ${(data.vllm / data.transformers).toFixed(2)}x vs Transformers · ${(data.vllm / data.generate).toFixed(2)}x vs generate() (separate runs)`,
       ],
       chips: [1, 2, 4, 8, 16, 32].filter((size) => size !== bs).slice(-3).map((size) => `bench --batch ${size}`),
-      links: [{ label: t('Open benchmark replay ↗', 'Benchmark-Wiedergabe öffnen ↗'), href: `${BASE_URL}projects/vllm-pagedattention-benchmark#results` }],
+      links: [{ label: t('Open benchmark replay ↗', 'Benchmark-Wiedergabe öffnen ↗'), href: `${projectHref('vllm-pagedattention-benchmark', language)}#results` }],
     }, 380);
   };
 
@@ -209,7 +210,7 @@ export default function PortfolioTerminal({
             '  triage           Streaming log parser with Drain3 & citation guardrails',
             '  ls / cat <file>  Virtual workspace files (about.md, skills.json, resume.pdf...)',
             '  resume           Open official curriculum vitae modal',
-            '  goto <section>   Navigate page (projects, skills, contact, home)',
+            '  goto <section>   Navigate page (projects, writing, contact, home)',
             '  lang <en|de>     Switch portfolio language',
             '  neofetch         System specifications & research profile',
             '  clear            Clear console output (Ctrl+L)',
@@ -229,7 +230,7 @@ export default function PortfolioTerminal({
           heading: `vLLM PagedAttention Benchmark (BS=${bs})`,
           type: 'bars',
           barData: [
-            { label: 'vLLM (PagedAttention)', value: row.vllm, ratio: `${tfRatio}×`, color: 'from-accent-500 to-neon-400' },
+            { label: 'vLLM (PagedAttention)', value: row.vllm, ratio: `${tfRatio}×`, color: 'from-accent-600 to-neon-400' },
             { label: 'HF Transformers', value: row.transformers, ratio: '1.00×', color: 'from-slate-500 to-slate-600' },
             { label: 'HF generate()', value: row.generate, ratio: `${genRatio}×`, color: 'from-violet-400 to-indigo-500' },
           ],
@@ -238,7 +239,7 @@ export default function PortfolioTerminal({
             `Speedup: ${tfRatio}× vs Transformers · ${genRatio}× vs separate generate() row`,
           ],
           chips: ['benchmark 1', 'benchmark 4', 'benchmark 8', 'benchmark 16', 'benchmark 32'],
-          links: [{ label: t('View benchmark suite ↗', 'Benchmark-Suite ansehen ↗'), href: `${BASE_URL}projects/vllm-pagedattention-benchmark` }],
+          links: [{ label: t('View benchmark suite ↗', 'Benchmark-Suite ansehen ↗'), href: projectHref('vllm-pagedattention-benchmark', language) }],
         };
         break;
       }
@@ -255,7 +256,7 @@ export default function PortfolioTerminal({
             `Routing: Base Model ──> [LoraRequest rank=${rank}] ──> Shared vLLM Engine`,
           ],
           chips: ['lora 4', 'lora 8', 'lora 16'],
-          links: [{ label: t('View LoRA extension ↗', 'LoRA-Erweiterung ansehen ↗'), href: `${BASE_URL}projects/vllm-lora-extension` }],
+          links: [{ label: t('View LoRA extension ↗', 'LoRA-Erweiterung ansehen ↗'), href: projectHref('vllm-lora-extension', language) }],
         };
         break;
       }
@@ -270,7 +271,7 @@ export default function PortfolioTerminal({
             'Metrics: 5,781.4 lines/s · 345.9 ms pipeline latency · 4.04 MB peak RAM',
           ],
           chips: ['benchmark 32', 'lora 8'],
-          links: [{ label: t('View triage project ↗', 'Triage-Projekt ansehen ↗'), href: `${BASE_URL}projects/log-triage` }],
+          links: [{ label: t('View triage project ↗', 'Triage-Projekt ansehen ↗'), href: projectHref('log-triage', language) }],
         };
         break;
       }
@@ -385,6 +386,7 @@ export default function PortfolioTerminal({
           lines: [
             '.',
             '├── hackathons/         (sib-doc-neural-wave)',
+            '├── security/           (sentinel-agent-firewall)',
             '├── research/           (log-triage, vllm-benchmark, lora-routing, astro-denoising)',
             '├── applied-products/   (swasthya-pharmacy, ecoshare-marketplace)',
             '└── credentials/        (USI_MSc_AI, resume.pdf)',
@@ -683,12 +685,12 @@ export default function PortfolioTerminal({
 
   return (
     <div
-      className={`min-w-0 overflow-hidden rounded-2xl border border-accent-500/20 bg-[#07090F]/95 font-mono shadow-2xl backdrop-blur-xl transition-[height] duration-300 ${
+      className={`min-w-0 overflow-hidden rounded-2xl border border-accent-500/20 bg-surface font-mono shadow-2xl backdrop-blur-xl transition-[height] duration-300 ${
         isMaximized ? 'ring-1 ring-accent-500/40' : ''
       }`}
     >
       {/* MINIMAL TERMINAL WINDOW HEADER */}
-      <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-line bg-mist px-4 py-2.5">
         <div className="flex items-center gap-2">
           {/* Subtle macOS Traffic Lights */}
           <button
@@ -696,7 +698,7 @@ export default function PortfolioTerminal({
             onClick={() => setHistory([])}
             title={t('Clear output', 'Ausgabe löschen')}
             aria-label="Clear console"
-            className="h-2.5 w-2.5 rounded-full bg-neon-500/80 hover:bg-neon-500 transition-colors"
+            className="h-2.5 w-2.5 rounded-full bg-hot/80 hover:bg-hot transition-colors"
           />
           <button
             type="button"
@@ -712,7 +714,7 @@ export default function PortfolioTerminal({
             aria-label="Toggle height"
             className="h-2.5 w-2.5 rounded-full bg-emerald-400/80 hover:bg-emerald-400 transition-colors"
           />
-          <span className="ml-2 text-[11px] text-slate-400 select-none">
+          <span className="ml-2 text-[11px] text-muted select-none">
             adrika@usi: ~
           </span>
         </div>
@@ -722,7 +724,7 @@ export default function PortfolioTerminal({
             type="button"
             onClick={handleCopySession}
             title={t('Copy transcript', 'Transkript kopieren')}
-            className="text-[11px] text-slate-500 hover:text-slate-300 transition-colors px-1.5 py-0.5 rounded hover:bg-white/[0.05]"
+            className="text-[11px] text-muted hover:text-soft transition-colors px-1.5 py-0.5 rounded hover:bg-tint"
           >
             {copied ? '✓ ' + t('Copied', 'Kopiert') : '⧉ ' + t('Copy', 'Kopieren')}
           </button>
@@ -730,9 +732,9 @@ export default function PortfolioTerminal({
             type="button"
             onClick={() => setIsMaximized((prev) => !prev)}
             title={isMaximized ? t('Restore compact', 'Kompakt') : t('Maximize', 'Vergrößern')}
-            className="hidden sm:inline text-[11px] text-slate-500 hover:text-slate-300 transition-colors px-1.5 py-0.5 rounded hover:bg-white/[0.05]"
+            className="hidden sm:inline text-[11px] text-muted hover:text-soft transition-colors px-1.5 py-0.5 rounded hover:bg-tint"
           >
-            {isMaximized ? '🗗' : '🗖'}
+            {isMaximized ? '⤡' : '⤢'}
           </button>
         </div>
       </div>
@@ -741,6 +743,7 @@ export default function PortfolioTerminal({
       <div
         aria-live="polite"
         aria-label={t('Terminal output', 'Konsolenausgabe')}
+        ref={outputRef}
         onClick={() => inputRef.current?.focus()}
         className={`min-w-0 space-y-3.5 overflow-y-auto px-4 py-3.5 text-xs transition-[height] duration-300 sm:px-5 ${
           isMaximized ? 'h-[440px]' : 'h-64'
@@ -749,8 +752,8 @@ export default function PortfolioTerminal({
         {history.map((item, index) => {
           if (item.type === 'input') {
             return (
-              <div key={index} className="flex items-center gap-2 font-semibold text-accent-300 pt-1">
-                <span className="text-accent-400 select-none">$</span>
+              <div key={index} className="flex items-center gap-2 font-semibold text-link pt-1">
+                <span className="text-link select-none">$</span>
                 <span>{item.text.replace(/^\$\s*/, '')}</span>
               </div>
             );
@@ -758,7 +761,7 @@ export default function PortfolioTerminal({
 
           if (item.type === 'system') {
             return (
-              <div key={index} className="space-y-1.5 text-slate-400 text-[11px]">
+              <div key={index} className="space-y-1.5 text-muted text-[11px]">
                 <p>{item.text}</p>
                 {item.chips && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
@@ -767,7 +770,7 @@ export default function PortfolioTerminal({
                         key={chip}
                         type="button"
                         onClick={() => executeCommand(chip)}
-                        className="rounded border border-accent-500/25 bg-accent-500/5 px-2 py-0.5 text-[10px] text-accent-300 hover:border-accent-400 hover:bg-accent-500/15 hover:text-white transition-colors"
+                        className="rounded border border-accent-500/25 bg-accent-600/5 px-2 py-0.5 text-[10px] text-link hover:border-accent-400 hover:bg-accent-700/15 hover:text-ink transition-colors"
                       >
                         {chip}
                       </button>
@@ -779,9 +782,9 @@ export default function PortfolioTerminal({
           }
 
           return (
-            <div key={index} className="space-y-1.5 pl-3 border-l border-accent-500/30 text-slate-300">
+            <div key={index} className="space-y-1.5 pl-3 border-l border-accent-500/30 text-soft">
               {item.heading && (
-                <p className="font-semibold text-slate-100 text-[11px] pb-0.5">{item.heading}</p>
+                <p className="font-semibold text-ink text-[11px] pb-0.5">{item.heading}</p>
               )}
 
               {/* Minimal inline horizontal bar comparison for benchmarks */}
@@ -791,13 +794,13 @@ export default function PortfolioTerminal({
                     const pct = Math.min(100, Math.round((bar.value / 900) * 100));
                     return (
                       <div key={bar.label} className="space-y-0.5 text-[11px]">
-                        <div className="flex justify-between text-slate-300 font-mono">
+                        <div className="flex justify-between text-soft font-mono">
                           <span>{bar.label}</span>
-                          <span className="text-white font-semibold">
-                            {bar.value.toFixed(2)} tok/s <span className="text-accent-400 text-[10px]">({bar.ratio})</span>
+                          <span className="text-ink font-semibold">
+                            {bar.value.toFixed(2)} tok/s <span className="text-link text-[10px]">({bar.ratio})</span>
                           </span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-900 border border-white/5 overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full bg-tint border border-line overflow-hidden">
                           <div
                             className={`h-full rounded-full bg-gradient-to-r ${bar.color}`}
                             style={{ width: `${pct}%` }}
@@ -811,11 +814,11 @@ export default function PortfolioTerminal({
 
               {/* Monospace ASCII or Standard Lines */}
               {item.type === 'ascii' ? (
-                <pre className="text-[11px] leading-relaxed text-accent-300/90 font-mono py-1">
+                <pre className="text-[11px] leading-relaxed text-link font-mono py-1">
                   {item.lines.join('\n')}
                 </pre>
               ) : (
-                <div className="space-y-1 text-slate-300 text-[11px] font-mono">
+                <div className="space-y-1 text-soft text-[11px] font-mono">
                   {item.lines?.map((line, lIdx) => (
                     <p key={lIdx} className="leading-relaxed whitespace-pre-wrap">{line}</p>
                   ))}
@@ -830,7 +833,7 @@ export default function PortfolioTerminal({
                       key={chip}
                       type="button"
                       onClick={() => executeCommand(chip)}
-                      className="rounded border border-accent-500/20 bg-accent-500/5 px-2 py-0.5 text-[10px] text-accent-300/90 hover:border-accent-400 hover:bg-accent-500/15 hover:text-white transition-colors"
+                      className="rounded border border-accent-500/20 bg-accent-600/5 px-2 py-0.5 text-[10px] text-link hover:border-accent-400 hover:bg-accent-700/15 hover:text-ink transition-colors"
                     >
                       {chip}
                     </button>
@@ -847,7 +850,7 @@ export default function PortfolioTerminal({
                       href={link.href}
                       target={link.href.startsWith('http') ? '_blank' : undefined}
                       rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
-                      className="text-[11px] text-accent-300 underline underline-offset-2 hover:text-white transition-colors"
+                      className="text-[11px] text-link underline underline-offset-2 hover:text-ink transition-colors"
                     >
                       {link.label}
                     </a>
@@ -857,7 +860,6 @@ export default function PortfolioTerminal({
             </div>
           );
         })}
-        <div ref={endRef} />
       </div>
 
       {/* MINIMAL INPUT LINE */}
@@ -867,9 +869,9 @@ export default function PortfolioTerminal({
           executeCommand(input);
           setInput('');
         }}
-        className="flex items-center gap-2 border-t border-white/[0.06] bg-white/[0.015] px-4 py-2.5 sm:px-5"
+        className="flex items-center gap-2 border-t border-line bg-mist px-4 py-2.5 sm:px-5"
       >
-        <span aria-hidden="true" className="font-bold text-accent-400 select-none">
+        <span aria-hidden="true" className="font-bold text-link select-none">
           $
         </span>
 
@@ -887,14 +889,14 @@ export default function PortfolioTerminal({
               ? 'help, benchmark 32, lora 8, ls, resume...'
               : 'help, benchmark 32, lora 8, ls, resume...'
           }
-          className="flex-1 bg-transparent py-0.5 text-xs text-white outline-none placeholder:text-slate-600 font-mono"
+          className="flex-1 bg-transparent py-0.5 text-xs text-ink outline-none placeholder:text-muted font-mono"
         />
 
         {/* Small subtle return key indicator on mobile */}
         <button
           type="submit"
           aria-label="Execute command"
-          className="sm:hidden text-xs text-accent-400 hover:text-white px-1.5 py-0.5"
+          className="sm:hidden text-xs text-link hover:text-ink px-1.5 py-0.5"
         >
           ↵
         </button>

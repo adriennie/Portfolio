@@ -15,7 +15,9 @@ const events = [
   ...citations.map((citation) => ({ type: 'citation', citation, delay: 700 })),
 ];
 
-export default function LogTriageReplay() {
+export default function LogTriageReplay({ language }) {
+  const t = (english, german) => (language === 'de' ? german : english);
+  const number = (value, digits = 0) => value.toLocaleString(language === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const reducedMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -56,27 +58,27 @@ export default function LogTriageReplay() {
   };
 
   return (
-    <div ref={rootRef} className="min-w-0 space-y-5 rounded-3xl border border-accent-950/80 bg-[#0B0F1A]/90 p-4 shadow-2xl backdrop-blur-xl sm:p-7">
-      <div className="flex flex-col gap-3 border-b border-accent-950/60 pb-5 sm:flex-row sm:items-start sm:justify-between">
+    <div ref={rootRef} className="min-w-0 space-y-5 rounded-3xl border border-line bg-surface p-4 shadow-2xl backdrop-blur-xl sm:p-7">
+      <div className="flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
-          <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-accent-400">Recorded stream replay</span>
-          <h3 className="text-lg font-bold text-white sm:text-xl">2,000 HDFS lines, four chunks, every citation checked</h3>
-          <p className="max-w-2xl text-[11px] leading-relaxed text-slate-500">
-            Chunk numbers come from the repository&apos;s recorded run; the log lines are real lines from {source}. Highlighted lines are the ones the analyze run cited.
+          <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-link">{t('Recorded stream replay', 'Aufgezeichneter Lauf')}</span>
+          <h3 className="text-lg font-bold text-ink sm:text-xl">{t('2,000 HDFS lines, four chunks, every citation checked', '2.000 HDFS-Zeilen, vier Blöcke, jedes Zitat geprüft')}</h3>
+          <p className="max-w-2xl text-[11px] leading-relaxed text-muted">
+            {t(`Chunk numbers come from the repository’s recorded run; the log lines are real lines from ${source}. Highlighted lines are the ones the analyze run cited.`, `Die Werte je Block stammen aus dem aufgezeichneten Lauf im Repository, die Logzeilen sind echte Zeilen aus ${source}. Hervorgehoben sind die Zeilen, die der analyze-Lauf zitiert hat.`)}
           </p>
         </div>
-        <button type="button" onClick={replay} className="w-fit rounded-xl border border-accent-500/30 bg-accent-500/10 px-3 py-2 font-mono text-xs text-accent-200 transition-colors hover:bg-accent-500/20">
-          {playing ? 'Playing…' : '↻ Replay'}
+        <button type="button" onClick={replay} className="w-fit rounded-xl border border-accent-500/30 bg-accent-600/10 px-3 py-2 font-mono text-xs text-link transition-colors hover:bg-accent-700/20">
+          {playing ? t('Playing…', 'Läuft …') : t('↻ Replay', '↻ Nochmal')}
         </button>
       </div>
 
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[1.25fr_1fr]">
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#030408]">
-          <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-mist">
+          <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
             <span className="h-2 w-2 rounded-full bg-neon-400/70" /><span className="h-2 w-2 rounded-full bg-amber-300/70" /><span className="h-2 w-2 rounded-full bg-emerald-400/70" />
-            <span className="ml-2 truncate font-mono text-[10px] text-slate-500">$ {command}</span>
+            <span className="ml-2 truncate font-mono text-[10px] text-muted">$ {command}</span>
           </div>
-          <ol className="h-64 space-y-1 overflow-hidden p-3 font-mono text-[10px] leading-relaxed sm:text-[11px]" aria-label="Streamed log lines">
+          <ol className="h-64 space-y-1 overflow-hidden p-3 font-mono text-[10px] leading-relaxed sm:text-[11px]" aria-label={t('Streamed log lines', 'Logzeilen im Datenstrom')}>
             <AnimatePresence initial={false}>
               {visibleLines.map(({ line, chunk }) => (
                 <motion.li
@@ -85,9 +87,9 @@ export default function LogTriageReplay() {
                   initial={reducedMotion ? false : { opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0 }}
-                  className={`flex gap-2 truncate rounded px-1 ${citedLines.has(line.n) ? 'bg-accent-500/15 text-accent-100' : 'text-slate-400'}`}
+                  className={`flex gap-2 truncate rounded px-1 ${citedLines.has(line.n) ? 'bg-accent-600/15 text-link' : 'text-muted'}`}
                 >
-                  <span className="w-12 flex-none text-right text-slate-600">c{chunk}:{line.n}</span>
+                  <span className="w-12 flex-none text-right text-muted">c{chunk}:{line.n}</span>
                   <span className="truncate">{line.text}</span>
                 </motion.li>
               ))}
@@ -96,21 +98,21 @@ export default function LogTriageReplay() {
         </div>
 
         <div className="min-w-0 space-y-3">
-          <div className="overflow-x-auto rounded-2xl border border-white/10">
+          <div className="overflow-x-auto rounded-2xl border border-line">
             <table className="w-full min-w-[300px] text-left font-mono text-[11px]">
-              <thead className="bg-white/[0.04] text-[10px] uppercase tracking-wide text-slate-500">
-                <tr><th className="px-3 py-2">Chunk</th><th className="px-2 py-2">Lines</th><th className="px-2 py-2">Tmpl</th><th className="px-2 py-2">Anom.</th><th className="px-3 py-2 text-right">Latency</th></tr>
+              <thead className="bg-mist text-[10px] uppercase tracking-wide text-muted">
+                <tr><th className="px-3 py-2">{t('Chunk', 'Block')}</th><th className="px-2 py-2">{t('Lines', 'Zeilen')}</th><th className="px-2 py-2">{t('Tmpl', 'Vorl.')}</th><th className="px-2 py-2">Anom.</th><th className="px-3 py-2 text-right">{t('Latency', 'Latenz')}</th></tr>
               </thead>
               <tbody>
                 {chunks.map((chunk) => {
                   const done = rows.includes(chunk);
                   return (
-                    <tr key={chunk.index} className={`border-t border-white/10 transition-opacity duration-300 ${done ? 'text-slate-200' : 'text-slate-700'}`}>
+                    <tr key={chunk.index} className={`border-t border-line transition-opacity duration-300 ${done ? 'text-ink' : 'text-muted'}`}>
                       <td className="px-3 py-2">{chunk.index}</td>
-                      <td className="px-2 py-2">{done ? chunk.cumulative.toLocaleString() : '—'}</td>
+                      <td className="px-2 py-2">{done ? number(chunk.cumulative) : '—'}</td>
                       <td className="px-2 py-2">{done ? chunk.templates : '—'}</td>
-                      <td className="px-2 py-2 text-accent-300">{done ? chunk.anomalies : '—'}</td>
-                      <td className={`px-3 py-2 text-right ${done && chunk.index > 1 ? 'text-emerald-300' : ''}`}>{done ? `${chunk.latencyMs.toLocaleString()} ms` : '—'}</td>
+                      <td className="px-2 py-2 text-link">{done ? chunk.anomalies : '—'}</td>
+                      <td className={`px-3 py-2 text-right ${done && chunk.index > 1 ? 'text-good' : ''}`}>{done ? `${number(chunk.latencyMs, Number.isInteger(chunk.latencyMs) ? 0 : 1)} ms` : '—'}</td>
                     </tr>
                   );
                 })}
@@ -118,23 +120,23 @@ export default function LogTriageReplay() {
             </table>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-accent-950/60 bg-[#06080F] p-3">
-              <div className="text-[10px] font-mono uppercase tracking-wide text-slate-500">Anomalies flagged</div>
-              <div className="mt-1 font-mono text-lg font-bold text-white">{flagged} <span className="text-xs text-slate-500">/ {totalAnomalies}</span></div>
+            <div className="rounded-2xl border border-line bg-mist p-3">
+              <div className="text-[10px] font-mono uppercase tracking-wide text-muted">{t('Anomalies flagged', 'Markierte Anomalien')}</div>
+              <div className="mt-1 font-mono text-lg font-bold text-ink">{flagged} <span className="text-xs text-muted">/ {totalAnomalies}</span></div>
             </div>
-            <div className="rounded-2xl border border-accent-950/60 bg-[#06080F] p-3">
-              <div className="text-[10px] font-mono uppercase tracking-wide text-slate-500">Warm-chunk speed-up</div>
-              <div className="mt-1 font-mono text-lg font-bold text-white">{rows.length > 1 ? `${(chunks[0].latencyMs / rows[rows.length - 1].latencyMs).toFixed(1)}×` : '—'}</div>
+            <div className="rounded-2xl border border-line bg-mist p-3">
+              <div className="text-[10px] font-mono uppercase tracking-wide text-muted">{t('Warm-chunk speed-up', 'Schneller nach dem ersten Block')}</div>
+              <div className="mt-1 font-mono text-lg font-bold text-ink">{rows.length > 1 ? `${number(chunks[0].latencyMs / rows[rows.length - 1].latencyMs, 1)}×` : '—'}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-[#030408] p-4">
+      <div className="rounded-2xl border border-line bg-mist p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wide text-accent-300">Citation guardrail · analyze --limit 3</span>
-          <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition-colors ${finished ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300' : 'border-white/10 text-slate-500'}`}>
-            {finished ? 'PASSED · 0.00% hallucination' : 'waiting for stream…'}
+          <span className="font-mono text-[10px] uppercase tracking-wide text-link">{t('Citation guardrail', 'Zitatprüfung')} · analyze --limit 3</span>
+          <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition-colors ${finished ? 'border-good-line bg-emerald-400/10 text-good' : 'border-line text-muted'}`}>
+            {finished ? t('PASSED · 0.00% hallucination', 'BESTANDEN · 0,00 % erfunden') : t('waiting for stream…', 'wartet auf den Datenstrom …')}
           </span>
         </div>
         <ul className="space-y-2 font-mono text-[11px]">
@@ -142,15 +144,15 @@ export default function LogTriageReplay() {
             const checked = checks.includes(citation);
             return (
               <li key={citation.block} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className={checked ? 'text-emerald-300' : 'text-slate-700'}>{checked ? '✓' : '○'}</span>
-                <span className="text-slate-300">{citation.block.slice(0, 18)}…</span>
-                <span className="text-slate-500">cites line {citation.line}</span>
-                <span className={`transition-opacity duration-300 ${checked ? 'text-slate-400 opacity-100' : 'opacity-0'}`}>→ found in active window · verified</span>
+                <span className={checked ? 'text-good' : 'text-muted'}>{checked ? '✓' : '○'}</span>
+                <span className="text-soft">{citation.block.slice(0, 18)}…</span>
+                <span className="text-muted">{t('cites line', 'zitiert Zeile')} {citation.line}</span>
+                <span className={`transition-opacity duration-300 ${checked ? 'text-muted opacity-100' : 'opacity-0'}`}>→ {t('found in active window · verified', 'im aktiven Fenster gefunden · bestätigt')}</span>
               </li>
             );
           })}
         </ul>
-        <p className="mt-3 text-[10px] leading-relaxed text-slate-500">The full analyze run verified 24/24 citations. The stream and analyze runs are separate recorded commands (52 and 24 anomalies respectively).</p>
+        <p className="mt-3 text-[10px] leading-relaxed text-muted">{t('The full analyze run verified 24/24 citations. The stream and analyze runs are separate recorded commands (52 and 24 anomalies respectively).', 'Der vollständige analyze-Lauf bestätigte 24/24 Zitate. stream und analyze sind getrennte aufgezeichnete Befehle (52 und 24 Anomalien).')}</p>
       </div>
     </div>
   );

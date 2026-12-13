@@ -1,114 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { timelineEvents } from '../data/timeline.js';
 import PortfolioTerminal from './PortfolioTerminal.jsx';
 import ProjectShowcase from './ProjectShowcase.jsx';
 import SkillConstellation from './SkillConstellation.jsx';
 import CareerTimeline from './CareerTimeline.jsx';
-import HeroConstellation from './HeroConstellation.jsx';
-import { KineticText, Magnetic, MaskReveal, ScrambleText, SectionHeading } from './MotionKit.jsx';
-import { projects } from '../data/projects.js';
-import profilePhoto from '../assets/image.png';
+import HeroStage from './HeroStage.jsx';
+import { Magnetic, MaskReveal, SectionHeading } from './MotionKit.jsx';
+import WritingList from './WritingList.jsx';
+import { projects } from '../data/projects/index.js';
+import { localiseProject } from '../data/projects/localise.js';
+import { goatcounterCode } from '../data/site.js';
+import { postHref, projectHref } from '../lib/links.js';
 
 const BASE_URL = `${import.meta.env.BASE_URL}/`;
-// The page background shifts a few shades as each section takes over the screen.
-const SECTION_TINTS = {
-  home: '#05060d',
-  projects: '#060918',
-  terminal: '#05060d',
-  about: '#0c0716',
-  skills: '#060918',
-  certificates: '#0a0712',
-  contact: '#12061a',
-};
-
-export function HeroProfileCard({ compact = false }) {
-  const [showAddedPhoto, setShowAddedPhoto] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (prefersReducedMotion || compact) return undefined;
-    const interval = window.setInterval(() => setShowAddedPhoto((showing) => !showing), 3500);
-    return () => window.clearInterval(interval);
-  }, [prefersReducedMotion, compact]);
-
-  // Portrait opens through an expanding circular mask, then a halo pulses once.
-  const reveal = prefersReducedMotion ? {} : {
-    initial: { clipPath: 'circle(0% at 50% 50%)' },
-    animate: { clipPath: 'circle(72% at 50% 50%)' },
-    transition: { duration: 0.9, delay: 0.25, ease: [0.2, 0.75, 0.25, 1] },
-  };
-
-  if (compact) {
-    return (
-      <motion.img
-        {...reveal}
-        src="https://github.com/adriennie.png?size=160"
-        alt="Portrait of Adrika Pradhan"
-        width="56"
-        height="56"
-        decoding="async"
-        className="h-14 w-14 flex-none rounded-full border border-accent-400/60 object-cover shadow-[0_0_24px_rgba(61,109,255,0.35)]"
-      />
-    );
-  }
-
-  return (
-    <div className="relative flex items-center justify-center">
-      <motion.div
-        aria-hidden="true"
-        className="absolute h-[22rem] w-[22rem] rounded-full border border-accent-400/25 xl:h-[26rem] xl:w-[26rem]"
-        initial={prefersReducedMotion ? false : { scale: 0.8, opacity: 0 }}
-        animate={{ scale: [0.8, 1.06, 1], opacity: [0, 0.9, 0.6] }}
-        transition={{ duration: 1.4, delay: 0.9 }}
-      />
-      <motion.div {...reveal} className="relative">
-        <button
-          type="button"
-          onClick={() => setShowAddedPhoto((showing) => !showing)}
-          aria-label={showAddedPhoto ? 'Show profile picture' : 'Show added portrait'}
-          aria-pressed={showAddedPhoto}
-          className="group h-80 w-80 rounded-full text-left outline-none focus-visible:ring-4 focus-visible:ring-accent-300/80 xl:h-96 xl:w-96"
-          style={{ perspective: '1200px' }}
-        >
-          <span
-            className="relative block h-full w-full rounded-full"
-            style={{
-              transformStyle: 'preserve-3d',
-              transform: showAddedPhoto ? 'rotateY(180deg)' : 'rotateY(0deg)',
-              transition: prefersReducedMotion ? 'none' : 'transform 1000ms cubic-bezier(0.2, 0.75, 0.25, 1)',
-            }}
-          >
-            <img
-              src="https://github.com/adriennie.png?size=384"
-              alt="Portrait of Adrika Pradhan"
-              width="384"
-              height="384"
-              fetchPriority="high"
-              decoding="async"
-              loading="eager"
-              className="absolute inset-0 h-full w-full rounded-full border border-accent-400/50 bg-[#0B0F1A] object-cover shadow-[0_0_60px_rgba(61,109,255,0.25)]"
-              style={{ backfaceVisibility: 'hidden' }}
-            />
-            <img
-              src={profilePhoto.src}
-              alt="Adrika Pradhan in a red outfit"
-              width={profilePhoto.width}
-              height={profilePhoto.height}
-              decoding="async"
-              loading="lazy"
-              className="absolute inset-0 h-full w-full rounded-full border border-accent-400/50 bg-[#0B0F1A] object-cover object-[center_38%] shadow-[0_0_60px_rgba(61,109,255,0.25)]"
-              style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
-            />
-          </span>
-        </button>
-      </motion.div>
-    </div>
-  );
-}
-
-export default function PortfolioGrid() {
+export default function PortfolioGrid({ posts }) {
   const [language, setLanguage] = useState('en');
+  const [theme, setTheme] = useState('dark');
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState('');
@@ -118,25 +26,25 @@ export default function PortfolioGrid() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [emailDraftRequested, setEmailDraftRequested] = useState(false);
-  const [hasScrolled, setHasScrolled] = useState(false);
   const [bottomNavHidden, setBottomNavHidden] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const reducedMotion = useReducedMotion();
-  // Hero drifts up, shrinks and fades as it scrolls away; the node field moves slower for depth.
-  const heroRef = useRef(null);
-  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroContentY = useTransform(heroProgress, [0, 1], ['0%', '-18%']);
-  const heroContentScale = useTransform(heroProgress, [0, 1], [1, 0.92]);
-  const heroContentOpacity = useTransform(heroProgress, [0, 0.75], [1, 0]);
-  const heroFieldY = useTransform(heroProgress, [0, 1], ['0%', '25%']);
+
+  useEffect(() => {
+    const read = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+    read();
+    window.addEventListener('themechange', read);
+    return () => window.removeEventListener('themechange', read);
+  }, []);
+
   const t = (english, german) => language === 'de' ? german : english;
   const heroFocusAreas = language === 'de'
     ? ['LLM-Inferenz', 'LoRA-Serving', 'Vertrauenswürdige KI', 'Wissenschaftliche Bildgebung']
     : ['LLM inference', 'LoRA serving', 'Trustworthy AI', 'Scientific imaging'];
   const sectionLabels = language === 'de'
-    ? { home: 'Start', projects: 'Arbeiten', terminal: 'Labor', about: 'Über mich', skills: 'Kenntnisse', certificates: 'Anerkennung', contact: 'Kontakt' }
-    : { home: 'Home', projects: 'Work', terminal: 'Lab', about: 'About', skills: 'Skills', certificates: 'Recognition', contact: 'Contact' };
+    ? { home: 'Start', projects: 'Projekte', writing: 'Texte', terminal: 'Terminal', about: 'Über mich', skills: 'Kenntnisse', certificates: 'Zertifikate', contact: 'Kontakt' }
+    : { home: 'Home', projects: 'Projects', writing: 'Writing', terminal: 'Terminal', about: 'About', skills: 'Skills', certificates: 'Certificates', contact: 'Contact' };
   const bottomNavItems = [
     { id: 'home', icon: '⌂' },
     { id: 'projects', icon: '◆' },
@@ -150,10 +58,11 @@ export default function PortfolioGrid() {
     { label: t('Certificates & achievements', 'Zertifikate & Auszeichnungen'), keywords: 'certificates awards', href: '#certificates' },
     { label: t('Projects', 'Projekte'), keywords: 'work portfolio', href: '#projects' },
     ...projects.map((project) => ({
-      label: project.card?.title || project.title,
+      label: localiseProject(project, language).title,
       keywords: `${project.id} ${project.subtitle} ${project.tags.join(' ')}`.toLowerCase(),
-      href: `${BASE_URL}projects/${project.id}`,
+      href: projectHref(project.id, language),
     })),
+    ...posts.map((post) => ({ label: post[language].title, keywords: 'writing blog post text', href: postHref(post.slug, language) })),
     { label: t('Research console', 'Forschungskonsole'), keywords: 'terminal research console', href: '#terminal' },
     { label: t('Terminal: replay log-triage stream', 'Konsole: Log-Triage-Stream abspielen'), keywords: 'run triage terminal replay demo logs', action: 'terminal', command: 'run triage', href: '#terminal' },
     { label: t('Terminal: vLLM benchmark at batch 32', 'Konsole: vLLM-Benchmark bei Batch 32'), keywords: 'bench benchmark terminal vllm throughput', action: 'terminal', command: 'bench --batch 32', href: '#terminal' },
@@ -184,6 +93,13 @@ export default function PortfolioGrid() {
   useEffect(() => {
     const savedLanguage = window.localStorage.getItem('portfolio-language');
     if (savedLanguage === 'de' || savedLanguage === 'en') setLanguage(savedLanguage);
+    // Going back from a page read in the other language restores this page as it was, so check again.
+    const onRestore = (event) => {
+      const latest = event.persisted && window.localStorage.getItem('portfolio-language');
+      if (latest === 'de' || latest === 'en') setLanguage(latest);
+    };
+    window.addEventListener('pageshow', onRestore);
+    return () => window.removeEventListener('pageshow', onRestore);
   }, []);
 
   useEffect(() => {
@@ -286,7 +202,7 @@ export default function PortfolioGrid() {
   };
 
   useEffect(() => {
-    const sections = document.querySelectorAll('#home, #about, #skills, #certificates, #projects, #terminal, #contact');
+    const sections = document.querySelectorAll('#home, #projects, #writing, #terminal, #about, #skills, #certificates, #contact');
     const observer = new IntersectionObserver((entries) => {
       const visibleSection = entries.find((entry) => entry.isIntersecting);
       if (visibleSection) setActiveNav(visibleSection.target.id);
@@ -336,16 +252,16 @@ export default function PortfolioGrid() {
     { title: "Care-a-Thon (Sukhyam)", desc: "Finalist; awarded ₹50,000 innovation grant" }
   ];
 
-  // Hero scroll cue, back-to-top button, and a bottom bar that hides while scrolling down.
+  // Back-to-top button, and a bottom bar that hides while scrolling down.
   useEffect(() => {
     let lastY = window.scrollY;
     let ticking = false;
     const update = () => {
       const y = window.scrollY;
-      setHasScrolled(y > 40);
       setShowBackToTop(y > window.innerHeight * 1.5);
-      if (Math.abs(y - lastY) > 6) setBottomNavHidden(y > lastY && y > 240);
-      lastY = y;
+      // Wait for a clear change of direction, so a resting thumb doesn't make the menu flicker.
+      if (y < 240 || y < lastY - 48) { setBottomNavHidden(false); lastY = y; }
+      else if (y > lastY + 48) { setBottomNavHidden(true); lastY = y; }
       ticking = false;
     };
     const onScroll = () => {
@@ -374,19 +290,16 @@ export default function PortfolioGrid() {
   };
 
   return (
-      <div lang={language} style={{ backgroundColor: SECTION_TINTS[activeNav] || SECTION_TINTS.home, transition: reducedMotion ? 'none' : 'background-color 900ms ease' }} className="min-h-screen text-slate-100 font-sans selection:bg-accent-500/30 selection:text-accent-200 relative overflow-x-clip">
+      <div lang={language} className="relative min-h-screen overflow-x-clip font-sans text-ink">
       
-      {/* Ambient Pink Glows */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] bg-accent-600/10 rounded-full blur-[160px] pointer-events-none"></div>
-
       <a className="skip-link" href="#home">{t('Skip to content', 'Zum Inhalt springen')}</a>
 
       <div className="progress-rail" aria-hidden="true" />
 
       {/* Floating Pill Navigation Bar */}
       <div className="site-navigation sticky top-3 z-50 px-4">
-        <nav className="mx-auto flex max-w-fit items-center justify-between gap-2 rounded-full border border-white/15 bg-[#0d0d14]/70 px-3 py-2 text-slate-100 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-2xl sm:gap-3 sm:px-4 lg:gap-4">
-          <a href="#home" onClick={(event) => navigateToSection(event, 'home')} className="px-1 font-mono text-sm font-extrabold tracking-[0.14em] text-white">ADRIKA</a>
+        <nav className="mx-auto flex max-w-fit items-center justify-between gap-2 rounded-full border border-line bg-surface px-3 py-2 text-ink shadow-[0_14px_44px_rgba(61,109,255,0.16)] backdrop-blur-2xl sm:gap-3 sm:px-4 lg:gap-4">
+          <a href="#home" onClick={(event) => navigateToSection(event, 'home')} className="px-1 font-mono text-sm font-extrabold tracking-[0.14em] text-ink">ADRIKA</a>
           <div className="hidden items-center text-xs font-semibold tracking-wide lg:flex">
             {Object.entries(sectionLabels).map(([tab, label]) => (
               <a
@@ -394,12 +307,12 @@ export default function PortfolioGrid() {
                 href={`#${tab}`}
                 onClick={(event) => navigateToSection(event, tab)}
                 aria-current={activeNav === tab ? 'location' : undefined}
-                className={`relative rounded-full px-3 py-2 uppercase transition-colors duration-200 xl:px-3.5 ${activeNav === tab ? 'text-white' : 'text-slate-400 hover:text-accent-200'}`}
+                className={`relative whitespace-nowrap rounded-full px-2 py-2 uppercase transition-colors duration-200 xl:px-3.5 ${activeNav === tab ? 'text-ink' : 'text-muted hover:text-link'}`}
               >
                 {activeNav === tab && (
                   <motion.span
                     layoutId="nav-active-pill"
-                    className="absolute inset-0 rounded-full border border-white/10 bg-white/[0.09]"
+                    className="absolute inset-0 rounded-full border border-line bg-mist"
                     transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -412,22 +325,34 @@ export default function PortfolioGrid() {
             onClick={() => setLanguage(language === 'en' ? 'de' : 'en')}
             aria-label={language === 'en' ? 'Sprache auf Deutsch umstellen' : 'Switch language to English'}
             aria-pressed={language === 'de'}
-            className="tactile min-h-9 rounded-full border border-white/15 bg-white/[0.06] px-3 text-[10px] font-mono font-semibold tracking-wide text-slate-200 transition-colors hover:bg-white/[0.12]"
+            className="tactile min-h-9 rounded-full border border-line bg-mist px-3 text-[10px] font-mono font-semibold tracking-wide text-ink transition-colors hover:bg-tint"
           >
             {language === 'en' ? 'DE' : 'EN'}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.toggleTheme()}
+            aria-label={theme === 'dark' ? t('Switch to light theme', 'Helles Design einschalten') : t('Switch to dark theme', 'Dunkles Design einschalten')}
+            className="tactile grid h-9 w-9 flex-none place-items-center rounded-full border border-line bg-mist text-ink transition-colors hover:bg-tint"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {theme === 'dark'
+                ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+                : <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />}
+            </svg>
           </button>
           <button
             type="button"
             onClick={() => { setIsPaletteOpen(true); setIsMobileMenuOpen(false); setPaletteQuery(''); }}
             aria-label={t('Open command palette', 'Befehlspalette öffnen')}
             aria-keyshortcuts="Control+K Meta+K"
-            className="hidden min-h-9 items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 text-[10px] font-mono text-slate-300 transition-colors hover:bg-white/[0.12] hover:text-white md:inline-flex"
+            className="hidden min-h-9 items-center gap-2 rounded-full border border-line bg-mist px-3 text-[10px] font-mono text-soft transition-colors hover:bg-tint hover:text-ink md:inline-flex"
           >
             ⌘K
           </button>
           <button
             onClick={() => setIsResumeOpen(true)}
-            className="tactile min-h-9 rounded-full border border-accent-200/20 bg-gradient-to-b from-accent-400 to-accent-600 px-4 text-xs font-semibold text-white shadow-[0_5px_18px_rgba(61,109,255,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(61,109,255,0.35)] sm:px-5"
+            className="tactile min-h-9 rounded-full border border-accent-200/20 bg-gradient-to-b from-accent-600 to-accent-600 px-4 text-xs font-semibold text-white shadow-[0_5px_18px_rgba(61,109,255,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(61,109,255,0.35)] sm:px-5"
           >
             {t('CV', 'Lebenslauf')}
           </button>
@@ -441,17 +366,17 @@ export default function PortfolioGrid() {
         animate={{ y: bottomNavHidden && !isMobileMenuOpen ? 'calc(100% + 1rem)' : '0%' }}
         transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 38 }}
       >
-        <div className="mb-2 flex items-center gap-1 rounded-full border border-white/15 bg-[#0d0d14]/85 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
+        <div className="mb-2 flex items-center gap-1 rounded-full border border-line bg-surface p-1.5 shadow-[0_14px_44px_rgba(61,109,255,0.16)] backdrop-blur-2xl">
           {bottomNavItems.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
               onClick={(event) => navigateToSection(event, item.id)}
               aria-current={activeNav === item.id ? 'location' : undefined}
-              className={`tactile relative flex min-h-12 min-w-[3.75rem] flex-col items-center justify-center rounded-full px-2 text-[10px] font-medium transition-colors ${activeNav === item.id ? 'text-white' : 'text-slate-400'}`}
+              className={`tactile relative flex min-h-12 min-w-[3.3rem] flex-col items-center justify-center whitespace-nowrap rounded-full px-1.5 text-[10px] font-medium transition-colors min-[360px]:min-w-[3.75rem] ${activeNav === item.id ? 'text-ink' : 'text-muted'}`}
             >
               {activeNav === item.id && (
-                <motion.span layoutId="bottom-nav-pill" className="absolute inset-0 rounded-full bg-accent-500/20 ring-1 ring-accent-400/40" transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }} />
+                <motion.span layoutId="bottom-nav-pill" className="absolute inset-0 rounded-full bg-accent-600/20 ring-1 ring-accent-400/40" transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }} />
               )}
               <span aria-hidden="true" className="relative font-mono text-sm leading-none">{item.icon}</span>
               <span className="relative mt-1">{sectionLabels[item.id]}</span>
@@ -462,7 +387,7 @@ export default function PortfolioGrid() {
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label={t('Open navigation menu', 'Navigationsmenü öffnen')}
             aria-expanded={isMobileMenuOpen}
-            className={`tactile relative flex min-h-12 min-w-[3.75rem] flex-col items-center justify-center rounded-full px-2 text-[10px] font-medium ${['skills', 'certificates', 'contact'].includes(activeNav) ? 'text-white' : 'text-slate-400'}`}
+            className={`tactile relative flex min-h-12 min-w-[3.75rem] flex-col items-center justify-center rounded-full px-2 text-[10px] font-medium ${['writing', 'skills', 'certificates', 'contact'].includes(activeNav) ? 'text-ink' : 'text-muted'}`}
           >
             <span aria-hidden="true" className="font-mono text-sm leading-none">☰</span>
             <span className="mt-1">{t('More', 'Mehr')}</span>
@@ -480,7 +405,7 @@ export default function PortfolioGrid() {
             initial={reducedMotion ? false : { opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
-            className="tactile fixed bottom-8 right-8 z-40 hidden h-11 w-11 lg:grid place-items-center rounded-full border border-white/15 bg-[#0d0d14]/85 text-slate-200 shadow-xl backdrop-blur-xl transition-colors hover:text-white"
+            className="tactile fixed bottom-8 right-8 z-40 hidden h-11 w-11 lg:grid place-items-center rounded-full border border-line bg-surface text-ink shadow-xl backdrop-blur-xl transition-colors hover:text-ink"
           >
             ↑
           </motion.button>
@@ -498,7 +423,7 @@ export default function PortfolioGrid() {
             transition={{ duration: reducedMotion ? 0 : 0.2 }}
             onClick={() => setIsMobileMenuOpen(false)}
           >
-            <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
             <motion.div
               role="dialog"
               aria-modal="true"
@@ -520,20 +445,20 @@ export default function PortfolioGrid() {
                 if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
                 else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
               }}
-              className="bottom-nav absolute inset-x-0 bottom-0 max-h-[85svh] overflow-y-auto rounded-t-[2rem] border-t border-white/15 bg-gradient-to-b from-[#17151f] to-[#0d0d14] px-5 pt-3 shadow-[0_-20px_70px_rgba(0,0,0,0.5)]"
+              className="bottom-nav absolute inset-x-0 bottom-0 max-h-[85svh] overflow-y-auto rounded-t-[2rem] border-t border-line bg-gradient-to-b from-surface to-mist px-5 pt-3 shadow-[0_14px_44px_rgba(61,109,255,0.16)]"
             >
-              <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-white/20" aria-hidden="true" />
+              <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-line" aria-hidden="true" />
               <div className="flex items-center justify-between pb-4">
                 <div>
-                  <p className="font-mono text-sm font-bold tracking-[0.18em] text-white">ADRIKA</p>
-                  <p className="mt-1 text-[11px] text-slate-400">M.Sc. AI · USI Lugano</p>
+                  <p className="font-mono text-sm font-bold tracking-[0.18em] text-ink">ADRIKA</p>
+                  <p className="mt-1 text-[11px] text-muted">M.Sc. AI · USI Lugano</p>
                 </div>
                 <button
                   type="button"
                   autoFocus
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label={t('Close navigation menu', 'Navigationsmenü schließen')}
-                  className="tactile grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/[0.05] text-lg text-slate-300"
+                  className="tactile grid h-11 w-11 place-items-center rounded-full border border-line bg-mist text-lg text-soft"
                 >
                   ×
                 </button>
@@ -548,16 +473,16 @@ export default function PortfolioGrid() {
                     initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: reducedMotion ? 0 : 0.05 + index * 0.035, duration: reducedMotion ? 0 : 0.22 }}
-                    className={`tactile flex min-h-14 items-center gap-3 rounded-2xl border px-4 font-mono text-sm uppercase tracking-wide ${activeNav === tab ? 'border-accent-400/40 bg-accent-500/10 text-white' : 'border-white/10 bg-white/[0.03] text-slate-300'}`}
+                    className={`tactile flex min-h-14 items-center gap-3 rounded-2xl border px-4 font-mono text-sm uppercase tracking-wide ${activeNav === tab ? 'border-accent-400/40 bg-accent-600/10 text-ink' : 'border-line bg-mist text-soft'}`}
                   >
-                    <span className="text-[10px] text-accent-400/80">0{index + 1}</span>
+                    <span className="text-[10px] text-link">0{index + 1}</span>
                     {label}
                   </motion.a>
                 ))}
               </nav>
               <div className="grid grid-cols-2 gap-2 py-4">
-                <button type="button" onClick={() => { setIsMobileMenuOpen(false); setIsPaletteOpen(true); setPaletteQuery(''); }} className="tactile min-h-12 rounded-2xl border border-white/10 font-mono text-xs text-slate-300">{t('Search · ⌘K', 'Suchen · ⌘K')}</button>
-                <button type="button" onClick={() => { setIsMobileMenuOpen(false); setIsResumeOpen(true); }} className="tactile min-h-12 rounded-2xl bg-gradient-to-b from-accent-400 to-accent-600 font-mono text-xs font-semibold text-white">{t('Resume / CV', 'Lebenslauf')}</button>
+                <button type="button" onClick={() => { setIsMobileMenuOpen(false); setIsPaletteOpen(true); setPaletteQuery(''); }} className="tactile min-h-12 rounded-2xl border border-line font-mono text-xs text-soft">{t('Search · ⌘K', 'Suchen · ⌘K')}</button>
+                <button type="button" onClick={() => { setIsMobileMenuOpen(false); setIsResumeOpen(true); }} className="tactile min-h-12 rounded-2xl bg-gradient-to-b from-accent-600 to-accent-600 font-mono text-xs font-semibold text-white">{t('Resume / CV', 'Lebenslauf')}</button>
               </div>
             </motion.div>
           </motion.div>
@@ -567,7 +492,7 @@ export default function PortfolioGrid() {
       <AnimatePresence>
         {isPaletteOpen && (
           <motion.div
-            className="fixed inset-0 z-[80] flex items-start justify-center bg-slate-950/65 px-4 pt-[12vh] backdrop-blur-md"
+            className="fixed inset-0 z-[80] flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-md"
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -582,7 +507,7 @@ export default function PortfolioGrid() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: reducedMotion ? 0 : 0.18 }}
-              className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/15 bg-[#111521]/95 shadow-[0_24px_90px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
+              className="w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_14px_44px_rgba(61,109,255,0.16)] backdrop-blur-2xl"
               onKeyDown={(event) => {
                 if (event.key === 'ArrowDown') { event.preventDefault(); setSelectedCommand((index) => Math.min(index + 1, filteredCommands.length - 1)); }
                 if (event.key === 'ArrowUp') { event.preventDefault(); setSelectedCommand((index) => Math.max(index - 1, 0)); }
@@ -597,8 +522,8 @@ export default function PortfolioGrid() {
               }}
             >
               <h2 id="command-palette-title" className="sr-only">{t('Portfolio command palette', 'Portfolio-Befehlspalette')}</h2>
-              <label className="flex items-center gap-3 border-b border-white/10 px-4 py-4 sm:px-5">
-                <span aria-hidden="true" className="text-lg text-accent-300">⌕</span>
+              <label className="flex items-center gap-3 border-b border-line px-4 py-4 sm:px-5">
+                <span aria-hidden="true" className="text-lg text-link">⌕</span>
                 <input
                   ref={paletteInputRef}
                   role="combobox"
@@ -609,10 +534,10 @@ export default function PortfolioGrid() {
                   value={paletteQuery}
                   onChange={(event) => setPaletteQuery(event.target.value)}
                   placeholder={t('Search sections, projects, CV…', 'Bereiche, Projekte, Lebenslauf suchen…')}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
                 />
-                <kbd className="hidden rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500 sm:inline">ESC</kbd>
-                <button type="button" aria-label={t('Close command palette', 'Befehlspalette schließen')} onClick={() => setIsPaletteOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-white">×</button>
+                <kbd className="hidden rounded-md border border-line px-2 py-1 text-[10px] text-muted sm:inline">ESC</kbd>
+                <button type="button" aria-label={t('Close command palette', 'Befehlspalette schließen')} onClick={() => setIsPaletteOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-tint hover:text-ink">×</button>
               </label>
               <div id="portfolio-command-list" role="listbox" aria-label={t('Navigation commands', 'Navigationsbefehle')} className="max-h-[55vh] overflow-y-auto p-2">
                 {filteredCommands.length ? filteredCommands.map((item, index) => (
@@ -625,14 +550,14 @@ export default function PortfolioGrid() {
                     aria-selected={selectedCommand === index}
                     onMouseEnter={() => setSelectedCommand(index)}
                     onClick={() => runPaletteCommand(item)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition-colors ${selectedCommand === index ? 'bg-accent-400/10 text-white' : 'text-slate-300 hover:bg-white/[0.05]'}`}
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition-colors ${selectedCommand === index ? 'bg-accent-400/10 text-ink' : 'text-soft hover:bg-tint'}`}
                   >
                     <span>{item.label}</span>
-                    <span className="text-xs text-slate-500">{item.href?.startsWith('#') ? '↵' : '↗'}</span>
+                    <span className="text-xs text-muted">{item.href?.startsWith('#') ? '↵' : '↗'}</span>
                   </button>
-                )) : <p className="px-3 py-8 text-center text-sm text-slate-500">{t('No matching commands.', 'Keine passenden Befehle.')}</p>}
+                )) : <p className="px-3 py-8 text-center text-sm text-muted">{t('No matching commands.', 'Keine passenden Befehle.')}</p>}
               </div>
-              <div className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-[10px] text-slate-500 sm:px-5">
+              <div className="flex items-center justify-between border-t border-line px-4 py-3 text-[10px] text-muted sm:px-5">
                 <span>{t('Navigate with ↑ ↓ · select with Enter', 'Navigation mit ↑ ↓ · Auswahl mit Enter')}</span>
                 <span className="font-mono">{t('PORTFOLIO', 'PORTFOLIO')}</span>
               </div>
@@ -641,98 +566,34 @@ export default function PortfolioGrid() {
         )}
       </AnimatePresence>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-24 sm:space-y-32 pt-2 pb-28 sm:pb-24 relative z-10">
-        
-        {/* SECTION: HOME / HERO */}
-        <section id="home" ref={heroRef} className="relative -mx-4 flex min-h-[calc(100svh-5.5rem)] flex-col justify-center overflow-hidden px-4 pb-20 pt-6 scroll-mt-28 sm:-mx-6 sm:px-6 lg:min-h-[calc(100svh-6rem)]">
-          <motion.div aria-hidden="true" className="absolute inset-0" style={reducedMotion ? undefined : { y: heroFieldY }}>
-            <HeroConstellation className="opacity-70 [mask-image:radial-gradient(ellipse_at_60%_40%,black_35%,transparent_80%)]" />
-          </motion.div>
-          <motion.div
-            className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6"
-            style={reducedMotion ? undefined : { y: heroContentY, scale: heroContentScale, opacity: heroContentOpacity, transformOrigin: '30% 40%' }}
-          >
-            <div className="min-w-0 space-y-6 lg:col-span-8">
-              <div className="flex items-center gap-4">
-                <div className="lg:hidden"><HeroProfileCard compact /></div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent-300">
-                  {t('Hi, I’m', 'Hallo, ich bin')}<span className="mx-2 text-white/30">/</span>{t('M.Sc. AI · USI Lugano', 'M.Sc. KI · USI Lugano')}
-                </p>
-              </div>
-              <h1 className="font-display text-[clamp(3.6rem,13vw,9.5rem)] font-semibold leading-[0.86] tracking-[-0.045em] text-white">
-                <span className="block"><KineticText text="Adrika" delay={0.1} /></span>
-                <span className="block"><KineticText text="Pradhan." className="bg-gradient-to-r from-accent-400 via-neon-400 to-neon-300 bg-clip-text text-transparent" delay={0.35} /></span>
-              </h1>
-              <h2 className="min-h-[2.25rem] font-mono text-lg font-medium text-slate-400 sm:text-2xl">
-                <span className="text-slate-600">&gt; </span>
-                <ScrambleText phrases={heroFocusAreas} className="text-accent-300" />
-                <span aria-hidden="true" className="animate-pulse text-neon-400">▍</span>
-              </h2>
-              <p className="max-w-xl text-base leading-relaxed text-slate-300/90 sm:text-lg">
-                {t('I turn careful experiments into practical, resource-aware AI systems — from LLM inference and LoRA serving to deep learning for scientific data.', 'Ich mache aus sorgfältigen Experimenten praktische, ressourcenschonende KI-Systeme – von LLM-Inferenz und LoRA-Serving bis zu Deep Learning für wissenschaftliche Daten.')}
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Magnetic>
-                  <a href="#projects" onClick={(event) => navigateToSection(event, 'projects')} className="tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 font-mono text-xs font-bold text-[#09090F] shadow-xl shadow-accent-500/10 transition-colors hover:bg-accent-200">
-                    {t('See the work', 'Projekte ansehen')} <span aria-hidden="true">↓</span>
-                  </a>
-                </Magnetic>
-                <Magnetic>
-                  <button type="button" onClick={() => setIsResumeOpen(true)} className="tactile inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-accent-500 to-neon-600 px-6 font-mono text-xs font-bold text-white shadow-xl shadow-accent-500/30 transition-shadow hover:shadow-accent-500/50">
-                    {t('Resume / CV', 'Lebenslauf')}
-                  </button>
-                </Magnetic>
-                <Magnetic>
-                  <a aria-label="GitHub" href="https://github.com/adriennie" target="_blank" rel="noreferrer" className="tactile inline-flex min-h-12 items-center rounded-full border border-white/15 px-5 text-sm text-slate-200 transition-colors hover:border-accent-400/50 hover:text-white">GitHub</a>
-                </Magnetic>
-                <Magnetic>
-                  <a aria-label="LinkedIn" href="https://www.linkedin.com/in/adrika-pradhan-3a92622ba/" target="_blank" rel="noreferrer" className="tactile inline-flex min-h-12 items-center rounded-full border border-white/15 px-5 text-sm text-slate-200 transition-colors hover:border-accent-400/50 hover:text-white">LinkedIn</a>
-                </Magnetic>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 font-mono text-[11px] text-slate-500">
-                <span className="inline-flex items-center gap-2 text-emerald-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />{t('Open to research collaborations & studentships', 'Offen für Forschungskooperationen & Studierendenstellen')}</span>
-                <span>{t('English B2 · German A1, learning', 'Englisch B2 · Deutsch A1, im Lernprozess')}</span>
-              </div>
-            </div>
-            <div className="hidden justify-center lg:col-span-4 lg:flex">
-              <HeroProfileCard />
-            </div>
-          </motion.div>
-          <a href="#projects" onClick={(event) => navigateToSection(event, 'projects')} aria-label={t('Scroll to selected work', 'Zu den Projekten scrollen')} className={`absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-slate-500 transition-opacity duration-500 sm:flex ${hasScrolled ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
-            {t('Scroll', 'Scrollen')}
-            <span className="relative h-10 w-px bg-white/15"><span className="scroll-cue-dot absolute -left-[2px] top-0 h-[5px] w-[5px] rounded-full bg-accent-400" /></span>
-          </a>
-        </section>
+      <HeroStage t={t} focusAreas={heroFocusAreas} onNavigate={navigateToSection} onOpenResume={() => setIsResumeOpen(true)} />
 
-        <div className="-mx-4 -mt-10 border-y border-white/[0.06] px-4 py-5 sm:-mx-6 sm:-mt-16 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-            <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">{t('Tools I work with', 'Werkzeuge')}</span>
-            {['Python', 'PyTorch', 'vLLM', 'Hugging Face', 'Google Cloud', 'PostgreSQL'].map((tool) => (
-              <span key={tool} className="font-display text-sm font-medium tracking-wide text-slate-400 sm:text-base">{tool}</span>
-            ))}
-          </div>
-        </div>
-
+      <div className="relative z-10 mx-auto max-w-6xl space-y-24 px-4 pb-28 sm:space-y-32 sm:px-6">
         {/* SECTION: SELECTED WORK */}
         <section id="projects" className="space-y-10 pt-12 scroll-mt-28">
           <SectionHeading
-            index="02"
-            label={t('Selected work', 'Ausgewählte Arbeiten')}
-            title={t('Selected', 'Ausgewählte')}
-            accent={t('work.', 'Arbeiten.')}
-            intro={t('Flagship projects first, each with the recorded numbers behind it. Open one for the full problem, method, results and limits.', 'Zuerst die Hauptprojekte, jeweils mit den aufgezeichneten Zahlen. Jede Fallstudie zeigt Problem, Methode, Ergebnisse und Grenzen.')}
+            title={t('Things I’ve made', 'Was ich gemacht habe')}
+            note={t('mistakes included', 'Fehler inklusive')}
+            intro={t('Coursework, a hackathon, and things I built because I wanted to know the answer. Open one to see what worked and what didn’t.', 'Studienprojekte, ein Hackathon und Dinge, deren Antwort ich selbst wissen wollte. Jedes Projekt zeigt, was funktioniert hat und was nicht.')}
           />
           <ProjectShowcase language={language} />
+        </section>
+
+        {/* SECTION: WRITING */}
+        <section id="writing" className="space-y-10 pt-12 scroll-mt-28">
+          <SectionHeading
+            title={t('Things I wrote down', 'Was ich aufgeschrieben habe')}
+            note={t('short ones', 'kurz gehalten')}
+          />
+          <WritingList posts={posts} language={language} />
         </section>
 
         {/* SECTION: PORTFOLIO TERMINAL */}
         <section id="terminal" className="space-y-10 pt-12 scroll-mt-28">
           <SectionHeading
-            index="03"
-            label={t('Engineering lab', 'Engineering-Labor')}
-            title={t('Explore the work,', 'Entdecke die Arbeit,')}
-            accent={t('with evidence.', 'mit Belegen.')}
-            intro={t('Type a command or tap a chip: replay the log-triage stream, compare inference throughput, or inspect LoRA ranks.', 'Tippe einen Befehl oder wähle einen Chip: Log-Triage-Stream abspielen, Inferenzdurchsatz vergleichen oder LoRA-Ränge ansehen.')}
+            title={t('Poke around', 'Probier es aus')}
+            note={t('it’s a real terminal, sort of', 'fast ein echtes Terminal')}
+            intro={t('Type a command or tap one of the suggestions to replay my log-triage run, compare inference speeds, or look at the LoRA ranks.', 'Tippe einen Befehl oder wähle einen Vorschlag: Log-Triage-Lauf abspielen, Inferenzgeschwindigkeit vergleichen oder LoRA-Ränge ansehen.')}
           />
           <div className="max-w-4xl">
             <PortfolioTerminal
@@ -747,94 +608,47 @@ export default function PortfolioGrid() {
         {/* SECTION: ABOUT ME */}
         <section id="about" className="space-y-10 pt-12 scroll-mt-28">
           <SectionHeading
-            index="04"
-            label={t('About', 'Über mich')}
-            title={t('Curious about AI.', 'Neugierig auf KI.')}
-            accent={t('Focused on useful impact.', 'Fokus auf praktischen Nutzen.')}
-            intro={t('My work sits at the intersection of machine learning research and practical engineering—from scientific imaging to efficient language models.', 'Meine Arbeit verbindet Machine-Learning-Forschung mit praktischer Entwicklung – von wissenschaftlicher Bildverarbeitung bis zu effizienten Sprachmodellen.')}
+            title={t('A bit more about me', 'Mehr über mich')}
           />
 
-          <div className="relative overflow-hidden rounded-3xl border border-accent-400/20 bg-gradient-to-r from-accent-500/[0.08] via-[#0B0F1A]/90 to-[#0B0F1A]/90 p-6 sm:p-7">
-            <div className="absolute -right-12 -top-14 h-40 w-40 rounded-full bg-accent-500/10 blur-3xl" />
-            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="max-w-2xl space-y-2">
-                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent-300">{t('Open science · Research transparency', 'Open Science · Forschungstransparenz')}</p>
-                <p className="text-sm leading-relaxed text-slate-300">{t('The vLLM project publishes notebooks, CSV results, and plots. I document experimental limits too: runtime versions were not pinned and GPU memory was not captured. My astronomy study has a full post-mortem, because its original results did not hold up.', 'Das vLLM-Projekt enthält Notebooks, CSV-Ergebnisse und Diagramme. Ich dokumentiere auch die Grenzen der Experimente: Laufzeitversionen waren nicht festgeschrieben und der GPU-Speicher wurde nicht erfasst. Zu meiner Astronomie-Studie gibt es ein vollständiges Post-Mortem, weil ihre ursprünglichen Ergebnisse nicht haltbar waren.')}</p>
-              </div>
-              <div className="relative flex flex-wrap gap-2">
-                <a href="https://github.com/adriennie/vllm-pagedattention-benchmark" target="_blank" rel="noreferrer" className="rounded-xl border border-accent-500/30 bg-accent-500/10 px-3 py-2 text-xs font-mono text-accent-300 transition-colors hover:bg-accent-500/20">{t('Benchmark artifacts ↗', 'Benchmark-Artefakte ↗')}</a>
-                <a href={`${BASE_URL}projects/astronomical-image-processing`} className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-mono text-slate-300 transition-colors hover:border-accent-500/30">{t('Astronomy post-mortem ↗', 'Astronomie-Post-Mortem ↗')}</a>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-            <div className="lg:col-span-3 relative overflow-hidden p-7 sm:p-9 rounded-3xl border border-white/10 bg-gradient-to-br from-[#111827] via-[#0B0F1A] to-[#15101c] shadow-2xl shadow-black/20">
-              <div className="absolute -right-16 -top-20 w-56 h-56 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
-              <div className="relative space-y-5">
-                <span className="inline-flex items-center gap-2 rounded-full border border-accent-400/20 bg-accent-400/5 px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-accent-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent-400" /> {t('M.Sc. Artificial Intelligence · USI Lugano', 'M.Sc. Künstliche Intelligenz · USI Lugano')}
-                </span>
-                <p className="text-slate-300 text-sm sm:text-base leading-7">
-                  {t('I’m an AI graduate student who enjoys turning complex problems into systems people can use. I’ve learned the hard way how to evaluate deep-learning models on noisy astronomy data, explored ways to make LLM inference and fine-tuning more efficient on limited GPUs, and built RAG prototypes during my Generative AI internship with NASSCOM FutureSkills.', 'Ich studiere Künstliche Intelligenz und setze mich gern damit auseinander, komplexe Probleme in nutzbare Systeme zu verwandeln. Ich habe an verrauschten astronomischen Daten gelernt, wie man Deep-Learning-Modelle sorgfältig auswertet, effiziente LLM-Inferenz und Feinabstimmung auf begrenzten GPUs untersucht und während meines Praktikums bei NASSCOM FutureSkills RAG-Prototypen entwickelt.')}
-                </p>
-                <p className="text-slate-400 text-sm leading-6">
-                  {t('I bring a hands-on approach, a strong foundation in computer science, and a particular interest in reliable, resource-aware AI.', 'Ich verbinde eine praxisorientierte Arbeitsweise mit fundierten Informatikkenntnissen und besonderem Interesse an zuverlässiger, ressourcenschonender KI.')}
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {(language === 'de' ? ['Maschinelles Lernen', 'LLM-Systeme', 'Wissenschaftliche Daten', 'Angewandte KI'] : ['Machine learning', 'LLM systems', 'Scientific data', 'Applied AI']).map((item) => (
-                    <span key={item} className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-slate-300">{item}</span>
-                  ))}
-                </div>
-              </div>
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
+            <div className="max-w-2xl space-y-5 text-base leading-relaxed text-soft sm:text-lg">
+              <p>{t('I studied computer science at UPES in Dehradun, India, specialising in AI and machine learning. Now I’m in Lugano for my master’s.', 'Ich habe Informatik an der UPES in Dehradun, Indien, studiert, mit Schwerpunkt KI und maschinelles Lernen. Jetzt bin ich für meinen Master in Lugano.')}</p>
+              <p>
+                {t('That all-black astronomy project is still on this site. The detection scores turned out to be placeholders too, so I wrote a', 'Das schwarze Astronomieprojekt ist immer noch auf dieser Seite. Auch die Erkennungswerte waren nur Platzhalter, deshalb gibt es ein')}{' '}
+                <a href={projectHref('astronomical-image-processing', language)} className="font-medium text-link underline underline-offset-4 hover:text-link">{t('post-mortem', 'Post-Mortem')}</a>{' '}
+                {t('instead of hiding it.', 'statt einer Ausrede.')}
+              </p>
+              <p>
+                {t('Since then I’ve benchmarked vLLM on a single Tesla T4, served LoRA adapters from one engine, and built a firewall for coding agents. I publish the', 'Seitdem habe ich vLLM auf einer einzelnen Tesla T4 gemessen, LoRA-Adapter über eine Engine bereitgestellt und eine Firewall für Coding-Agenten gebaut. Ich veröffentliche die')}{' '}
+                <a href="https://github.com/adriennie/vllm-pagedattention-benchmark" target="_blank" rel="noreferrer" className="font-medium text-link underline underline-offset-4 hover:text-link">{t('notebooks and raw results', 'Notebooks und Rohdaten')}</a>
+                {t(', and say what I didn’t measure. For that benchmark, it was GPU memory.', ' und sage dazu, was ich nicht gemessen habe. Bei diesem Benchmark war es der GPU-Speicher.')}
+              </p>
+              <p>{t('I also spent a summer building RAG prototypes with Gemini and Vertex AI, as an intern with NASSCOM FutureSkills.', 'Außerdem habe ich einen Sommer lang im Praktikum bei NASSCOM FutureSkills RAG-Prototypen mit Gemini und Vertex AI gebaut.')}</p>
             </div>
 
-            <div className="lg:col-span-2 grid grid-cols-2 gap-4">
+            <dl className="h-fit rotate-1 space-y-4 bg-tone-amber p-6 text-base text-ink shadow-[0_10px_28px_rgba(14,28,64,0.12)]">
               {[
-                { value: '5.06×', label: t('vs. first HF run', 'gegenüber HF-Transformers'), detail: t('second HF run: 1.43×', 'zweiter HF-Lauf: 1,43×') },
-                { value: '0/117', label: t('forbidden requests let through', 'verbotene Anfragen durchgelassen'), detail: t('SIB Doc privacy guard', 'SIB-Doc-Datenschutz-Guard') },
-                { value: '7.91', label: 'B.Tech CGPA', detail: t('Computer Science · AI & ML', 'Informatik · KI & ML') },
-                { value: 'AI-102', label: t('Azure AI Engineer', 'Azure AI Engineer'), detail: t('Microsoft certified', 'Microsoft-Zertifizierung') },
-              ].map((stat) => (
-                <div key={stat.label} className="min-h-32 flex flex-col justify-between p-5 rounded-2xl border border-white/10 bg-[#0B0F1A]/80 hover:border-accent-400/30 transition-colors">
-                  <span className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{stat.value}</span>
-                  <div>
-                    <p className="text-xs font-medium text-slate-200">{stat.label}</p>
-                    <p className="mt-1 text-[10px] font-mono text-slate-500">{stat.detail}</p>
-                  </div>
+                [t('I speak', 'Ich spreche'), t('English (B2), and a little German (A1)', 'Englisch (B2) und ein wenig Deutsch (A1)')],
+                [t('My B.Tech', 'Mein B.Tech'), t('7.91 out of 10', '7,91 von 10')],
+                [t('Certified', 'Zertifiziert'), 'Azure AI Engineer (AI-102)'],
+              ].map(([term, detail]) => (
+                <div key={term}>
+                  <dt className="font-hand text-xl font-bold">{term}</dt>
+                  <dd>{detail}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex gap-4 p-5 rounded-2xl border border-white/10 bg-[#0B0F1A]/60">
-              <span className="flex-none w-10 h-10 rounded-xl bg-accent-400/10 text-accent-300 flex items-center justify-center text-lg">✳</span>
-              <div>
-                <h3 className="text-sm font-semibold text-white">{t('Experience', 'Berufserfahrung')}</h3>
-                <p className="mt-1 text-xs text-slate-400 leading-relaxed">{t('Generative AI Engineering Intern · NASSCOM FutureSkills. Built RAG pipeline prototypes with Gemini and Vertex AI.', 'Praktikum Generative AI Engineering · NASSCOM FutureSkills. Entwicklung von RAG-Pipeline-Prototypen mit Gemini und Vertex AI.')}</p>
-              </div>
-            </div>
-            <div className="flex gap-4 p-5 rounded-2xl border border-white/10 bg-[#0B0F1A]/60">
-              <span className="flex-none w-10 h-10 rounded-xl bg-sky-400/10 text-sky-300 flex items-center justify-center text-lg">↗</span>
-              <div>
-                <h3 className="text-sm font-semibold text-white">{t('Based in Lugano, Switzerland', 'Standort: Lugano, Schweiz')}</h3>
-                <p className="mt-1 text-xs text-slate-400 leading-relaxed">{t('English · Professional working proficiency (CEFR B2)', 'Englisch · Selbstständige Sprachverwendung (GER B2)')} <span className="text-slate-600">/</span> {t('German · A1, learning', 'Deutsch · A1, im Lernprozess')}</p>
-              </div>
-            </div>
-          </div>
-
-          <CareerTimeline events={localizedTimelineEvents} heading={t('Academic journey & experience', 'Ausbildung & Erfahrung')} />
+          <CareerTimeline events={localizedTimelineEvents} heading={t('How I got here', 'Mein Weg bisher')} />
         </section>
 
         {/* SECTION: SKILLS */}
         <section id="skills" className="space-y-10 pt-12 scroll-mt-28">
           <SectionHeading
-            index="05"
-            label={t('Skills', 'Kenntnisse')}
-            title={t('Tools, connected', 'Werkzeuge, verbunden')}
-            accent={t('to the work.', 'mit der Arbeit.')}
-            intro={t('Pick a skill to see which projects use it.', 'Wähle eine Fähigkeit, um zu sehen, welche Projekte sie nutzen.')}
+            title={t('What I work with', 'Womit ich arbeite')}
+            intro={t('Pick one to see where I’ve used it.', 'Wähle etwas aus, um zu sehen, wo ich es benutzt habe.')}
           />
           <SkillConstellation language={language} />
         </section>
@@ -842,23 +656,20 @@ export default function PortfolioGrid() {
         {/* SECTION: CERTIFICATES & ACHIEVEMENTS */}
         <section id="certificates" className="space-y-10 pt-12 scroll-mt-28">
           <SectionHeading
-            index="06"
-            label={t('Recognition', 'Anerkennung')}
-            title={t('Certificates &', 'Zertifikate &')}
-            accent={t('achievements.', 'Auszeichnungen.')}
+            title={t('Certificates and hackathons', 'Zertifikate und Hackathons')}
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
-            <div className="p-6 rounded-3xl border border-accent-950/80 bg-[#0B0F1A]/80 backdrop-blur-xl space-y-4">
-              <h3 className="text-lg font-bold text-accent-400 font-mono">{t('Certificates', 'Zertifikate')}</h3>
+            <div className="p-6 rounded-3xl border border-line bg-surface backdrop-blur-xl space-y-4">
+              <h3 className="text-lg font-bold text-link font-mono">{t('Certificates', 'Zertifikate')}</h3>
               <div className="space-y-3">
                 {certificatesList.map((cert, idx) => (
-                  <div key={idx} className="p-3 rounded-xl bg-[#0E1322] border border-accent-500/20 text-xs space-y-1">
-                    <div className="font-bold text-white">{cert.name}</div>
-                    <div className="text-slate-400 font-mono flex items-center justify-between gap-2">
+                  <div key={idx} className="p-3 rounded-xl bg-mist border border-accent-500/20 text-xs space-y-1">
+                    <div className="font-bold text-ink">{cert.name}</div>
+                    <div className="text-muted font-mono flex items-center justify-between gap-2">
                       <span>{cert.issuer} · {cert.date}</span>
                       {cert.credential && (
-                        <span className="text-[10px] text-accent-300/90 font-mono">ID: {cert.credential}</span>
+                        <span className="text-[10px] text-link font-mono">ID: {cert.credential}</span>
                       )}
                     </div>
                   </div>
@@ -866,13 +677,13 @@ export default function PortfolioGrid() {
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl border border-accent-950/80 bg-[#0B0F1A]/80 backdrop-blur-xl space-y-4">
-              <h3 className="text-lg font-bold text-accent-400 font-mono">{t('Achievements & Hackathons', 'Auszeichnungen & Hackathons')}</h3>
+            <div className="p-6 rounded-3xl border border-line bg-surface backdrop-blur-xl space-y-4">
+              <h3 className="text-lg font-bold text-link font-mono">{t('Achievements & Hackathons', 'Auszeichnungen & Hackathons')}</h3>
               <div className="space-y-3">
                 {achievementsList.map((ach, idx) => (
-                  <div key={idx} className="p-3 rounded-xl bg-[#0E1322] border border-accent-500/20 text-xs space-y-1">
-                    <div className="font-bold text-white">{ach.title}</div>
-                    <div className="text-slate-400 font-mono">{language === 'de' ? (idx === 0 ? 'Runde 2 erreicht (Rang: 2083 / 6138)' : idx === 1 ? 'Nationales Halbfinale' : 'Finalistin; Innovationsförderung in Höhe von ₹50.000 erhalten') : ach.desc}</div>
+                  <div key={idx} className="p-3 rounded-xl bg-mist border border-accent-500/20 text-xs space-y-1">
+                    <div className="font-bold text-ink">{ach.title}</div>
+                    <div className="text-muted font-mono">{language === 'de' ? (idx === 0 ? 'Runde 2 erreicht (Rang: 2083 / 6138)' : idx === 1 ? 'Nationales Halbfinale' : 'Finalistin; Innovationsförderung in Höhe von ₹50.000 erhalten') : ach.desc}</div>
                   </div>
                 ))}
               </div>
@@ -880,24 +691,24 @@ export default function PortfolioGrid() {
           </div>
         </section>
 
-        {/* SECTION: CONTACT */}
-        <section id="contact" className="relative scroll-mt-28 space-y-12 pt-12">
+      </div>
+
+      {/* SECTION: CONTACT. Closes the page on the same blue stage it opened with. */}
+      <div className="rounded-t-[2.5rem] bg-gradient-to-b from-stage-from to-stage-to text-white sm:rounded-t-[4rem]">
+        <section id="contact" className="mx-auto max-w-6xl scroll-mt-20 space-y-12 px-4 pb-20 pt-24 sm:px-6">
           <div className="space-y-6">
-            <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-slate-400">
-              <span className="text-accent-400">07</span><span className="h-px w-10 bg-white/20" aria-hidden="true" />{t('Contact', 'Kontakt')}
-            </p>
+            <p className="-rotate-3 font-hand text-2xl font-bold sm:text-3xl">{t('that’s me. what about you?', 'das bin ich. und du?')}</p>
             <h2 className="font-display text-[clamp(3rem,11vw,8.5rem)] font-semibold leading-[0.88] tracking-[-0.045em] text-white">
-              <MaskReveal>{t('Let’s build', 'Lass uns etwas')}</MaskReveal>
-              <MaskReveal delay={0.08} className="bg-gradient-to-r from-accent-400 via-neon-400 to-neon-300 bg-clip-text text-transparent">{t('something.', 'bauen.')}</MaskReveal>
+              <MaskReveal>{t('Say hi', 'Sag hallo')}</MaskReveal>
             </h2>
-            <p className="max-w-xl text-base leading-relaxed text-slate-400">{t('Open to research collaborations, engineering roles, and technical studentships in and around Lugano.', 'Offen für Forschungskooperationen, Entwicklungsstellen und technische Studierendenstellen in und um Lugano.')}</p>
+            <p className="max-w-xl text-base leading-relaxed text-white">{t('I’m looking for research collaborations, engineering roles and studentships in and around Lugano. Questions about a project here are welcome too.', 'Ich suche Forschungskooperationen, Entwicklungs- und Studierendenstellen in und um Lugano. Fragen zu einem Projekt sind genauso willkommen.')}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Magnetic>
-              <button type="button" onClick={copyEmail} className="tactile group inline-flex min-h-14 items-center gap-3 rounded-full bg-white px-6 font-mono text-sm font-bold text-[#09090F] transition-colors hover:bg-accent-200" aria-live="polite">
+              <button type="button" onClick={copyEmail} className="tactile group inline-flex min-h-14 items-center gap-3 rounded-full bg-white px-6 text-sm font-bold text-accent-700 transition-colors hover:bg-accent-100" aria-live="polite">
                 <span>adrika.pradhan@usi.ch</span>
-                <span className="relative grid h-7 w-7 place-items-center rounded-full bg-[#09090F] text-xs text-white">
+                <span className="relative grid h-7 w-7 place-items-center rounded-full bg-accent-600 text-xs text-white">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span key={emailCopied ? 'done' : 'copy'} initial={reducedMotion ? false : { scale: 0.4, opacity: 0, rotate: -40 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ duration: 0.18 }}>
                       {emailCopied ? '✓' : '⧉'}
@@ -908,73 +719,68 @@ export default function PortfolioGrid() {
               </button>
             </Magnetic>
             <Magnetic>
-              <a href="https://github.com/adriennie" target="_blank" rel="noreferrer" className="tactile inline-flex min-h-14 items-center rounded-full border border-white/15 px-6 text-sm text-slate-200 transition-colors hover:border-accent-400/50 hover:text-white">GitHub ↗</a>
+              <a href="https://github.com/adriennie" target="_blank" rel="noreferrer" className="tactile inline-flex min-h-14 items-center rounded-full border border-white/60 px-6 text-sm font-medium transition-colors hover:bg-surface/15">GitHub ↗</a>
             </Magnetic>
             <Magnetic>
-              <a href="https://www.linkedin.com/in/adrika-pradhan-3a92622ba/" target="_blank" rel="noreferrer" className="tactile inline-flex min-h-14 items-center rounded-full border border-white/15 px-6 text-sm text-slate-200 transition-colors hover:border-accent-400/50 hover:text-white">LinkedIn ↗</a>
+              <a href="https://www.linkedin.com/in/adrika-pradhan-3a92622ba/" target="_blank" rel="noreferrer" className="tactile inline-flex min-h-14 items-center rounded-full border border-white/60 px-6 text-sm font-medium transition-colors hover:bg-surface/15">LinkedIn ↗</a>
             </Magnetic>
             <Magnetic>
-              <button type="button" onClick={() => setIsResumeOpen(true)} className="tactile inline-flex min-h-14 items-center rounded-full border border-white/15 px-6 text-sm text-slate-200 transition-colors hover:border-accent-400/50 hover:text-white">{t('Resume', 'Lebenslauf')} ↓</button>
+              <button type="button" onClick={() => setIsResumeOpen(true)} className="tactile inline-flex min-h-14 items-center rounded-full border border-white/60 px-6 text-sm font-medium transition-colors hover:bg-surface/15">{t('My CV', 'Mein Lebenslauf')}</button>
             </Magnetic>
           </div>
 
-          <details className="group max-w-2xl rounded-3xl border border-white/10 bg-[#0d0d14]/80 open:pb-2">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-6 font-mono text-xs text-slate-300 hover:text-white">
+          <details className="group max-w-2xl rounded-3xl border border-line bg-surface open:pb-2">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-6 font-mono text-xs text-ink hover:text-link">
               {t('Or write a message here', 'Oder hier eine Nachricht schreiben')}
-              <span className="text-accent-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              <span className="text-link transition-transform group-open:rotate-45" aria-hidden="true">+</span>
             </summary>
             <div className="px-6 pb-4">
               {emailDraftRequested ? (
-                <p className="py-6 text-sm text-slate-400">{t('Your email app should open with the message ready. If it didn’t, email', 'Dein E-Mail-Programm sollte sich mit der Nachricht öffnen. Falls nicht, schreib an')} <a className="text-accent-300 underline" href="mailto:adrika.pradhan@usi.ch">adrika.pradhan@usi.ch</a>.</p>
+                <p className="py-6 text-sm text-ink">{t('Your email app should open with the message ready. If it didn’t, email', 'Dein E-Mail-Programm sollte sich mit der Nachricht öffnen. Falls nicht, schreib an')} <a className="text-link underline" href="mailto:adrika.pradhan@usi.ch">adrika.pradhan@usi.ch</a>.</p>
               ) : (
                 <form onSubmit={handleContactSubmit} className="grid gap-3 sm:grid-cols-2">
                   <label className="sr-only" htmlFor="contact-name">{t('Your name', 'Dein Name')}</label>
-                  <input id="contact-name" type="text" required autoComplete="name" placeholder={t('Your name', 'Dein Name')} value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} className="min-h-12 rounded-2xl border border-white/10 bg-[#09090F] px-4 text-sm text-white outline-none transition-colors focus:border-accent-500" />
+                  <input id="contact-name" type="text" required autoComplete="name" placeholder={t('Your name', 'Dein Name')} value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} className="min-h-12 rounded-2xl border border-line bg-mist px-4 text-sm text-ink outline-none transition-colors focus:border-accent-500" />
                   <label className="sr-only" htmlFor="contact-email">{t('Your email', 'Deine E-Mail-Adresse')}</label>
-                  <input id="contact-email" type="email" required autoComplete="email" placeholder={t('Your email', 'Deine E-Mail-Adresse')} value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} className="min-h-12 rounded-2xl border border-white/10 bg-[#09090F] px-4 text-sm text-white outline-none transition-colors focus:border-accent-500" />
+                  <input id="contact-email" type="email" required autoComplete="email" placeholder={t('Your email', 'Deine E-Mail-Adresse')} value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} className="min-h-12 rounded-2xl border border-line bg-mist px-4 text-sm text-ink outline-none transition-colors focus:border-accent-500" />
                   <label className="sr-only" htmlFor="contact-message">{t('Your message', 'Deine Nachricht')}</label>
-                  <textarea id="contact-message" rows="4" required placeholder={t('Your message', 'Deine Nachricht')} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} className="contact-message rounded-2xl border border-white/10 bg-[#09090F] px-4 py-3 text-sm text-white outline-none transition-colors focus:border-accent-500 sm:col-span-2" />
-                  <button type="submit" className="tactile min-h-12 rounded-2xl bg-gradient-to-r from-accent-500 to-neon-600 font-mono text-xs font-bold text-white sm:col-span-2">{t('Open email draft ↗', 'E-Mail-Entwurf öffnen ↗')}</button>
+                  <textarea id="contact-message" rows="4" required placeholder={t('Your message', 'Deine Nachricht')} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} className="contact-message rounded-2xl border border-line bg-mist px-4 py-3 text-sm text-ink outline-none transition-colors focus:border-accent-500 sm:col-span-2" />
+                  <button type="submit" className="tactile min-h-12 rounded-2xl bg-gradient-to-r from-accent-600 to-neon-600 font-mono text-xs font-bold text-white sm:col-span-2">{t('Open email draft ↗', 'E-Mail-Entwurf öffnen ↗')}</button>
                 </form>
               )}
             </div>
           </details>
-          <p className="font-mono text-[11px] text-slate-500"><a href="tel:+41767516652" className="hover:text-accent-300">+41 767516652</a> · Lugano, CH</p>
+          <p className="font-mono text-[11px] text-white"><a href="tel:+41767516652" className="hover:underline">+41 767516652</a> · Lugano, CH</p>
         </section>
 
-      </div>
-
       {/* Global Page Footer */}
-      <footer className="mt-20 border-t border-white/[0.08] bg-[#04060B] py-12 text-xs font-mono text-slate-400">
+      <footer className="border-t border-white/25 py-12 pb-28 text-xs text-white lg:pb-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center sm:text-left">
-            <p className="font-bold text-white tracking-wider">ADRIKA PRADHAN</p>
-            <p className="text-[11px] text-slate-500">
+            <p className="font-hand text-xl font-bold">Adrika Pradhan</p>
+            <p className="text-[11px] text-white">
               {t('M.Sc. Artificial Intelligence · USI Lugano, Switzerland', 'M.Sc. Künstliche Intelligenz · USI Lugano, Schweiz')}
             </p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-6 text-[11px]">
-            <a href="#home" onClick={(e) => navigateToSection(e, 'home')} className="hover:text-accent-300 transition-colors">{t('Home', 'Start')}</a>
-            <a href="#about" onClick={(e) => navigateToSection(e, 'about')} className="hover:text-accent-300 transition-colors">{t('About', 'Über mich')}</a>
-            <a href="#skills" onClick={(e) => navigateToSection(e, 'skills')} className="hover:text-accent-300 transition-colors">{t('Skills', 'Kenntnisse')}</a>
-            <a href="#projects" onClick={(e) => navigateToSection(e, 'projects')} className="hover:text-accent-300 transition-colors">{t('Projects', 'Projekte')}</a>
-            <a href="#terminal" onClick={(e) => navigateToSection(e, 'terminal')} className="hover:text-accent-300 transition-colors">{t('Terminal', 'Konsole')}</a>
-            <button type="button" onClick={() => setIsResumeOpen(true)} className="hover:text-accent-300 transition-colors">{t('Resume', 'Lebenslauf')}</button>
-            <a href="#contact" onClick={(e) => navigateToSection(e, 'contact')} className="hover:text-accent-300 transition-colors">{t('Contact', 'Kontakt')}</a>
+            {goatcounterCode && (
+              <p className="text-[11px] text-white">
+                {t('Visits are counted without cookies, using', 'Besuche werden ohne Cookies gezählt, mit')} <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noreferrer" className="underline">GoatCounter</a>.
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-4 text-[11px]">
-            <a href="https://github.com/adriennie" target="_blank" rel="noreferrer" className="hover:text-accent-300 transition-colors">GitHub ↗</a>
-            <a href="https://www.linkedin.com/in/adrika-pradhan-3a92622ba/" target="_blank" rel="noreferrer" className="hover:text-accent-300 transition-colors">LinkedIn ↗</a>
+            <a href="https://github.com/adriennie" target="_blank" rel="noreferrer" className="hover:underline transition-colors">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/adrika-pradhan-3a92622ba/" target="_blank" rel="noreferrer" className="hover:underline transition-colors">LinkedIn ↗</a>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
-              className="text-accent-400 hover:text-accent-300 transition-colors ml-2"
+              className="hover:underline transition-colors ml-2"
             >
               ↑ {t('Top', 'Nach oben')}
             </button>
           </div>
         </div>
       </footer>
+      </div>
 
       {/* Resume Modal */}
       <AnimatePresence>
@@ -983,7 +789,7 @@ export default function PortfolioGrid() {
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md"
             role="presentation"
             onClick={() => setIsResumeOpen(false)}
           >
@@ -1003,38 +809,38 @@ export default function PortfolioGrid() {
                 if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
                 else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
               }}
-              className="bg-[#0B0F1A] border border-accent-500/30 rounded-3xl max-w-5xl w-full p-6 space-y-6 shadow-2xl relative"
+              className="bg-surface border border-accent-500/30 rounded-3xl max-w-5xl w-full p-6 space-y-6 shadow-2xl relative"
             >
-              <div className="flex items-center justify-between border-b border-accent-950/60 pb-4">
+              <div className="flex items-center justify-between border-b border-line pb-4">
                 <div>
-                  <h3 id="resume-modal-title" className="text-xl font-bold text-white">{t('Adrika Pradhan — Resume', 'Adrika Pradhan — Lebenslauf')}</h3>
-                  <p className="text-xs text-accent-400 font-mono mt-0.5">{t('M.Sc. Artificial Intelligence, USI Lugano', 'M.Sc. Künstliche Intelligenz, USI Lugano')}</p>
+                  <h3 id="resume-modal-title" className="text-xl font-bold text-ink">{t('Adrika Pradhan — Resume', 'Adrika Pradhan — Lebenslauf')}</h3>
+                  <p className="text-xs text-link font-mono mt-0.5">{t('M.Sc. Artificial Intelligence, USI Lugano', 'M.Sc. Künstliche Intelligenz, USI Lugano')}</p>
                 </div>
                 <button 
                   autoFocus
                   type="button"
                   aria-label={t('Close résumé', 'Lebenslauf schließen')}
                   onClick={() => setIsResumeOpen(false)}
-                  className="p-2 text-slate-400 hover:text-white rounded-xl bg-[#0E1322] transition-colors"
+                  className="p-2 text-muted hover:text-ink rounded-xl bg-mist transition-colors"
                 >
                   ✕
                 </button>
               </div>
 
-              <iframe src={`${BASE_URL}resume.pdf#view=FitH`} title={t('Adrika Pradhan resume PDF', 'Lebenslauf von Adrika Pradhan als PDF')} className="h-[65vh] w-full rounded-xl bg-white" />
+              <iframe src={`${BASE_URL}resume.pdf#view=FitH`} title={t('Adrika Pradhan resume PDF', 'Lebenslauf von Adrika Pradhan als PDF')} className="h-[65vh] w-full rounded-xl bg-surface" />
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-accent-950/60">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
                 <button 
                   type="button"
                   onClick={() => setIsResumeOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-mono text-slate-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs font-mono text-muted hover:text-ink"
                 >
                   {t('Close', 'Schließen')}
                 </button>
                 <a 
                   href={`${BASE_URL}resume.pdf`} 
                   download 
-                  className="px-4 py-2 rounded-xl text-xs font-mono font-medium bg-accent-500 text-slate-950 font-bold hover:bg-accent-400 transition-colors flex items-center gap-2"
+                  className="px-4 py-2 rounded-xl text-xs font-mono font-medium bg-accent-600 text-white font-bold hover:bg-accent-400 transition-colors flex items-center gap-2"
                 >
                   {t('Download PDF ↗', 'PDF herunterladen ↗')}
                 </a>

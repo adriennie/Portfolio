@@ -1,12 +1,16 @@
 @import "tailwindcss";
 @import "@fontsource-variable/space-grotesk";
+@import "@fontsource/caveat/700.css";
 
-@theme {
+@theme static {
 	--font-sans: "Inter", "Avenir Next", Avenir, "Segoe UI", sans-serif;
 	--font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
 	--font-display: "Space Grotesk Variable", "Inter", "Avenir Next", sans-serif;
 
-	/* Electric blue: links, buttons, labels, structure. */
+	/* Handwritten notes. Only the bold weight is loaded. */
+	--font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+
+	/* Electric blue: links, buttons, labels, structure. The same in both themes. */
 	--color-accent-50: #eef4ff;
 	--color-accent-100: #dbe7ff;
 	--color-accent-200: #b9d0ff;
@@ -19,24 +23,53 @@
 	--color-accent-900: #1e3172;
 	--color-accent-950: #121b42;
 
-	/* Hot neon pink: highlights only (key words, carets, selection, pointer glow). */
-	--color-neon-50: #fff0f7;
-	--color-neon-100: #ffdcee;
-	--color-neon-200: #ffb6da;
+	/* Hot neon pink: highlights only. */
 	--color-neon-300: #ff82c0;
 	--color-neon-400: #ff4fa5;
 	--color-neon-500: #ff2e8a;
 	--color-neon-600: #e11770;
 	--color-neon-700: #b50f58;
-	--color-neon-800: #8b0d45;
-	--color-neon-900: #5f0a30;
-	--color-neon-950: #3a061d;
+	--color-sun: #e7a83c;
+
+	/* Everything below changes with the theme. These are the dark values, the default;
+	   the light ones are in [data-theme="light"]. */
+	--color-page: #06080f;
+	--color-surface: #0b0f1a;
+	--color-mist: #111729;
+	--color-tint: #17213f;
+	--color-line: #232e4d;
+	--color-ink: #f8fafc;
+	--color-soft: #cbd5e1;
+	--color-muted: #9aa8bd;
+	--color-link: #8db3ff;
+	--color-hot: #ff4fa5;
+	--color-stage-from: #0d1433;
+	--color-stage-to: #1e3172;
+	--color-spark: #ff4fa5;
+	--color-good: #6ee7b7;
+	--color-good-bg: #0a2a22;
+	--color-good-line: #1c6b54;
+	--color-warn: #fcd34d;
+	--color-warn-bg: #2b2008;
+	--color-warn-line: #7a5a14;
+	--color-bad: #ff9ccb;
+	--color-bad-bg: #37102a;
+	--color-bad-line: #8b2a5f;
+
+	/* Panel colour of each project in the carousel (`card.tone`). */
+	--color-tone-blue: #101c40;
+	--color-tone-pink: #2b1022;
+	--color-tone-violet: #1b173d;
+	--color-tone-amber: #2a2010;
+	--color-tone-green: #0c2723;
 }
 
-/* Cross-document view transitions: project cards morph into their case-study headers. */
-@view-transition {
-	navigation: auto;
-}
+/* The pinned project carousel needs room and motion; everyone else gets the vertical stack. */
+@custom-variant stage (@media (min-width: 64rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference));
+@custom-variant stack (@media not all and (min-width: 64rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference));
+
+/* Cross-document view transitions: project cards morph into their case-study headers.
+   Each page switches them on in its own <head>, because this file can load too late. */
 
 ::view-transition-group(*) {
 	animation-duration: 420ms;
@@ -48,8 +81,45 @@
 	height: 100%;
 }
 
+[data-theme="light"] {
+	--color-page: #ffffff;
+	--color-surface: #ffffff;
+	--color-mist: #f4f7ff;
+	--color-tint: #e6eeff;
+	--color-line: #d3dffb;
+	--color-ink: #0a0a0a;
+	--color-soft: #334155;
+	--color-muted: #475569;
+	--color-link: #2b51ea;
+	--color-hot: #d11067;
+	--color-stage-from: #2b51ea;
+	--color-stage-to: #3560f5;
+	--color-spark: #ffffff;
+	--color-good: #047857;
+	--color-good-bg: #ecfdf5;
+	--color-good-line: #6ee7b7;
+	--color-warn: #92400e;
+	--color-warn-bg: #fffbeb;
+	--color-warn-line: #fcd34d;
+	--color-bad: #9d1250;
+	--color-bad-bg: #ffe9f3;
+	--color-bad-line: #f5a8cb;
+	--color-tone-blue: #e3ecff;
+	--color-tone-pink: #ffe8f2;
+	--color-tone-violet: #ecebff;
+	--color-tone-amber: #fdf1da;
+	--color-tone-green: #e1f4ee;
+	--letter-side: #1c37a8;
+	--page-glow: none;
+	--grid-line: transparent;
+	color-scheme: light;
+}
+
 @layer base {
 	:root {
+		--letter-side: #2b51ea;
+		--page-glow: radial-gradient(circle at 80% 0%, rgba(61, 109, 255, 0.12), transparent 28rem), radial-gradient(circle at 10% 100%, rgba(255, 46, 138, 0.07), transparent 24rem);
+		--grid-line: rgba(94, 143, 255, 0.05);
 		color-scheme: dark;
 		font-family: var(--font-sans);
 		font-synthesis: none;
@@ -65,7 +135,7 @@
 
 	html {
 		min-width: 320px;
-		background: #06080f;
+		background: var(--color-page);
 		scroll-behavior: smooth;
 	}
 
@@ -74,22 +144,20 @@
 		min-height: 100vh;
 		margin: 0;
 		overflow-x: hidden;
-		background:
-			radial-gradient(circle at 80% 0%, rgba(61, 109, 255, 0.12), transparent 28rem),
-			radial-gradient(circle at 10% 100%, rgba(255, 46, 138, 0.07), transparent 24rem),
-			#06080f;
-		color: #f8fafc;
+		background: var(--page-glow), var(--color-page);
+		color: var(--color-ink);
 		font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 	}
 
+	/* Faint grid behind the dark theme. */
 	body::before {
 		position: fixed;
 		inset: 0;
 		z-index: -1;
 		pointer-events: none;
 		background-image:
-			linear-gradient(rgba(94, 143, 255, 0.05) 1px, transparent 1px),
-			linear-gradient(90deg, rgba(94, 143, 255, 0.05) 1px, transparent 1px);
+			linear-gradient(var(--grid-line) 1px, transparent 1px),
+			linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
 		background-size: 4rem 4rem;
 		content: "";
 		mask-image: linear-gradient(to bottom, black, transparent 78%);
@@ -101,7 +169,7 @@
 	}
 
 	:focus-visible {
-		outline: 2px solid #5e8fff;
+		outline: 2px solid var(--color-hot);
 		outline-offset: 4px;
 	}
 
@@ -120,13 +188,23 @@
 
 	::selection {
 		background: rgba(255, 46, 138, 0.35);
-		color: #ffdcee;
+		color: var(--color-ink);
 	}
 }
 
 @layer utilities {
 	.font-mono {
 		font-family: var(--font-mono);
+	}
+
+	/* The body's Inter alternates would switch Space Grotesk to unusual letter shapes. */
+	/* Caveat is drawn small for its size; this brings it level with the other fonts. */
+	.font-hand {
+		font-size-adjust: 0.38;
+	}
+
+	.font-display {
+		font-feature-settings: normal;
 	}
 }
 
@@ -135,24 +213,20 @@
 }
 
 ::-webkit-scrollbar-track {
-	background: #06080f;
+	background: var(--color-mist);
 }
 
 ::-webkit-scrollbar-thumb {
-	border: 2px solid #06080f;
+	border: 2px solid var(--color-mist);
 	border-radius: 999px;
-	background: #1e293b;
+	background: var(--color-accent-300);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: #3d6dff;
+	background: var(--color-accent-500);
 }
 
 @media (prefers-reduced-motion: reduce) {
-	@view-transition {
-		navigation: none;
-	}
-
 	html {
 		scroll-behavior: auto;
 	}
@@ -167,10 +241,6 @@
 }
 
 @media (max-width: 640px) {
-	body::before {
-		background-size: 3rem 3rem;
-	}
-
 	input:not([type="range"]),
 	textarea,
 	select {
@@ -204,11 +274,10 @@
 	left: 8px;
 	z-index: 100;
 	transform: translateY(-160%);
-	border: 1px solid rgba(255, 255, 255, 0.2);
 	border-radius: 12px;
-	background: #111521;
+	background: var(--color-ink);
 	padding: 10px 14px;
-	color: #fff;
+	color: var(--color-page);
 	font-size: 14px;
 	transition: transform 160ms ease;
 }
@@ -226,7 +295,7 @@
 	height: 2px;
 	transform-origin: 0 50%;
 	transform: scaleX(0);
-	background: linear-gradient(90deg, #3d6dff, #ff2e8a);
+	background: linear-gradient(90deg, var(--color-accent-400), var(--color-hot));
 	pointer-events: none;
 	display: none;
 }
@@ -278,7 +347,111 @@
 	padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Neon highlight glow for pink key words. */
-.neon-glow {
-	text-shadow: 0 0 18px rgba(255, 46, 138, 0.45), 0 0 42px rgba(255, 46, 138, 0.18);
+/* 3D icons in the hero float gently in place. */
+.icon-bob {
+	animation: icon-bob 5.5s ease-in-out infinite;
+}
+
+@keyframes icon-bob {
+	0%, 100% { transform: translateY(-4%) rotate(-2deg); }
+	50% { transform: translateY(5%) rotate(3deg); }
+}
+
+/* Hero entrance. Plain CSS, so the name shows before (or without) JavaScript. */
+.letter-enter {
+	animation: letter-enter 700ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+
+.icon-enter {
+	animation: icon-enter 600ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+@keyframes letter-enter {
+	from { opacity: 0; transform: translateY(45%) rotate(-8deg); }
+}
+
+@keyframes icon-enter {
+	from { opacity: 0; transform: scale(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.icon-bob,
+	.letter-enter,
+	.icon-enter {
+		animation: none;
+	}
+}
+
+/* Blog posts: plain Markdown inside <article class="post">. */
+.post {
+	color: var(--color-soft);
+	font-size: 1.0625rem;
+	line-height: 1.75;
+}
+
+.post > * + * {
+	margin-top: 1.25rem;
+}
+
+.post h2 {
+	margin-top: 3rem;
+	color: var(--color-ink);
+	font-family: var(--font-display);
+	font-size: 1.75rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.post strong {
+	color: var(--color-ink);
+}
+
+.post a {
+	color: var(--color-link);
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.post :is(ul, ol) {
+	padding-left: 1.4rem;
+	list-style: disc;
+}
+
+.post ol {
+	list-style: decimal;
+}
+
+.post li + li {
+	margin-top: 0.6rem;
+}
+
+.post li::marker {
+	color: var(--color-hot);
+}
+
+.post table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9375rem;
+	line-height: 1.4;
+}
+
+.post :is(th, td) {
+	padding: 0.7rem 0.5rem;
+	border-bottom: 1px solid var(--color-line);
+	text-align: left;
+	vertical-align: top;
+}
+
+.post :is(th, td):not(:first-child) {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.post th {
+	color: var(--color-muted);
+	font-size: 0.8125rem;
+	font-weight: 500;
 }

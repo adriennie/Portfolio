@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { projects } from '../data/projects.js';
-import ProjectCard, { transitionNames } from './ProjectCard.jsx';
+import { LayoutGroup, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { projects } from '../data/projects/index.js';
+import { localiseProject } from '../data/projects/localise.js';
+import { projectHref } from '../lib/links.js';
 import ProjectEvidence from './ProjectEvidence.jsx';
-import { Magnetic, TiltSurface } from './MotionKit.jsx';
-
-const BASE_URL = `${import.meta.env.BASE_URL}/`;
+import { FrameHandles } from './MotionKit.jsx';
 
 const FILTERS = [
   { id: 'all', en: 'All work', de: 'Alle Projekte' },
@@ -13,127 +12,243 @@ const FILTERS = [
   { id: 'ml', en: 'Applied ML', de: 'Angewandtes ML' },
   { id: 'products', en: 'Products', de: 'Produkte' },
 ];
+const filterCounts = Object.fromEntries(FILTERS.map(({ id }) => [id, projects.filter((project) => id === 'all' || project.card.categories?.includes(id)).length]));
+
+// Screen heights of scrolling spent on each project while the carousel is pinned.
+const SCROLL_PER_PROJECT = 60;
 
 const pick = (field, language) => (field ? field[language] ?? field.en : '');
+const projectTitle = (project) => project.card.title || project.title;
 
-// Desktop / iPad: one large editorial row per flagship project, alternating sides.
-function Showcase({ project, index, language }) {
-  // Scroll-linked depth: the evidence panel rises and settles as the row crosses the screen,
-  // and the large index number drifts at a different speed.
+// Rests on each project for part of the scroll, then moves to the next one.
+const dwell = (position) => {
+  const index = Math.floor(position);
+  const part = Math.min(1, Math.max(0, (position - index - 0.25) / 0.5));
+  return index + part * part * (3 - 2 * part);
+};
+
+function Filters({ filter, onChange, language }) {
   const reducedMotion = useReducedMotion();
-  const rowRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: rowRef, offset: ['start end', 'end start'] });
-  const panelY = useTransform(scrollYProgress, [0, 0.45, 1], [90, 0, -40]);
-  const panelScale = useTransform(scrollYProgress, [0, 0.45], [0.9, 1]);
-  const panelOpacity = useTransform(scrollYProgress, [0, 0.3], [0.2, 1]);
-  const numberY = useTransform(scrollYProgress, [0, 1], [70, -70]);
-  const { card } = project;
-  const names = transitionNames(project.id);
-  const flipped = index % 2 === 1;
-  const href = `${BASE_URL}projects/${project.id}`;
-
   return (
-    <article ref={rowRef} className="group grid grid-cols-1 items-center gap-8 border-t border-white/10 py-12 lg:grid-cols-12 lg:gap-12 lg:py-16">
-      <div className={`min-w-0 space-y-5 lg:col-span-5 ${flipped ? 'lg:order-2' : ''}`}>
-        <div className="flex items-center gap-4">
-          <motion.span style={reducedMotion ? undefined : { y: numberY }} className="font-display text-6xl font-semibold leading-none text-white/10 lg:text-7xl" aria-hidden="true">{String(index + 1).padStart(2, '0')}</motion.span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-400 md:[view-transition-name:var(--vt)]" style={{ '--vt': names.kicker }}>{pick(card.kicker, language)}</span>
-        </div>
-        <h3 className="font-display text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-white">
-          <span className="md:[view-transition-name:var(--vt)]" style={{ '--vt': names.title }}>{card.title || project.title}</span>
-        </h3>
-        <p className="max-w-xl text-sm leading-relaxed text-slate-300 lg:text-base">{pick(card.summary, language)}</p>
-        <div className="flex flex-wrap gap-2">
-          {card.chips.map((chip) => <span key={chip} className="rounded-full border border-white/10 px-3 py-1 font-mono text-[11px] text-slate-300">{chip}</span>)}
-        </div>
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Magnetic>
-            <a href={href} className="tactile inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-mono text-xs font-bold text-[#09090F] transition-colors hover:bg-accent-200">
-              {language === 'de' ? 'Fallstudie öffnen' : 'Open case study'} <span aria-hidden="true">→</span>
-            </a>
-          </Magnetic>
-          {project.video && (
-            <a href={`https://youtu.be/${project.video.youtubeId}`} target="_blank" rel="noreferrer" className="tactile inline-flex min-h-11 items-center rounded-full border border-white/15 px-5 font-mono text-xs text-slate-200 transition-colors hover:border-accent-400/50 hover:text-white">
-              ▶ {language === 'de' ? 'Demo' : 'Watch demo'}
-            </a>
-          )}
-        </div>
-      </div>
-      <div className={`min-w-0 lg:col-span-7 ${flipped ? 'lg:order-1' : ''}`}>
-        <motion.div style={reducedMotion ? undefined : { y: panelY, scale: panelScale, opacity: panelOpacity }}>
-        <TiltSurface className="rounded-3xl">
-          <div className="block rounded-3xl border border-white/10 bg-gradient-to-br from-[#15131c] via-[#0d0d14] to-[#0a0a10] p-6 shadow-2xl shadow-black/40 transition-colors group-hover:border-accent-400/30 sm:p-8">
-            <div className="mb-5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
-              <span>{language === 'de' ? 'Belege' : 'Evidence'}</span>
-              {card.badge && <span className="normal-case tracking-normal text-neon-300">{card.badge}</span>}
-            </div>
-            <ProjectEvidence project={project} />
-          </div>
-        </TiltSurface>
-        </motion.div>
-      </div>
-    </article>
+    <div className="flex flex-wrap gap-1" role="group" aria-label={language === 'de' ? 'Projekte filtern' : 'Filter projects'}>
+      {FILTERS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          aria-pressed={filter === item.id}
+          onClick={() => onChange(item.id)}
+          className={`tactile relative min-h-11 flex-none rounded-full px-4 text-sm font-medium transition-colors ${filter === item.id ? 'text-white' : 'text-muted hover:text-ink'}`}
+        >
+          {filter === item.id && <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-full bg-accent-600" transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }} />}
+          <span className="relative">{pick(item, language)} {filterCounts[item.id]}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
-// Phones: a swipeable stack with pagination and buttons, so nothing depends on the gesture.
-function MobileStack({ items, language }) {
+function Pager({ items, active, goTo, language }) {
+  const arrow = 'tactile grid h-11 w-11 flex-none place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-accent-500 hover:text-link disabled:opacity-35';
+  return (
+    <div className="flex items-center justify-center gap-3">
+      <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label={language === 'de' ? 'Vorheriges Projekt' : 'Previous project'} className={arrow}>←</button>
+      <div className="flex">
+        {items.map((project, index) => (
+          <button key={project.id} type="button" aria-current={active === index ? 'true' : undefined} aria-label={projectTitle(project)} onClick={() => goTo(index)} className="grid h-11 w-6 place-items-center">
+            <span className={`block h-2 rounded-full transition-all duration-300 ${active === index ? 'w-5 bg-hot' : 'w-2 bg-line'}`} />
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={() => goTo(active + 1)} disabled={active === items.length - 1} aria-label={language === 'de' ? 'Nächstes Projekt' : 'Next project'} className={arrow}>→</button>
+    </div>
+  );
+}
+
+// `layout` picks which copy carries the view-transition name, since both layouts are in the page.
+function CardCopy({ project, language, layout }) {
+  const { card } = project;
+  const named = layout === 'stage' ? 'stage:[view-transition-name:var(--vt)]' : 'stack:[view-transition-name:var(--vt)]';
+  return (
+    <>
+      <p className={`text-xs font-medium text-link ${named}`} style={{ '--vt': `project-kicker-${project.id}` }}>{pick(card.kicker, language)}</p>
+      <h3 className="font-display text-[clamp(1.6rem,2.5vw,2.4rem)] font-semibold leading-[1.06] tracking-[-0.02em] text-ink">
+        <span className={named} style={{ '--vt': `project-title-${project.id}` }}>{projectTitle(project)}</span>
+      </h3>
+      <p className="text-sm leading-relaxed text-soft">{pick(card.summary, language)}</p>
+      {card.part && <p className="text-sm leading-relaxed text-soft"><strong className="text-ink">{language === 'de' ? 'Mein Teil:' : 'My part:'}</strong> {pick(card.part, language)}</p>}
+      {/* Small laptops have no room for both the chips and "My part" in the carousel. */}
+      <div className={`flex flex-wrap gap-1.5 ${card.part && layout === 'stage' ? 'max-xl:hidden [@media(max-height:46rem)]:hidden' : ''}`}>
+        {card.chips.map((chip) => <span key={chip} className="rounded-full bg-tint px-2.5 py-1 text-xs text-link">{chip}</span>)}
+      </div>
+    </>
+  );
+}
+
+function Note({ project, language }) {
+  return <p className="mb-4 -rotate-1 font-hand text-xl font-bold leading-tight text-ink xl:text-2xl">{pick(project.card.note, language)}</p>;
+}
+
+function CardLinks({ project, language }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <a href={projectHref(project.id, language)} className="tactile inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-600 px-5 text-sm font-bold text-white transition-colors hover:bg-accent-700">
+        {language === 'de' ? 'Zum Projekt' : 'Read about it'} <span aria-hidden="true">→</span>
+      </a>
+      {project.video && (
+        <a href={`https://youtu.be/${project.video.youtubeId}`} target="_blank" rel="noreferrer" className="tactile inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-medium text-ink transition-colors hover:border-accent-500 hover:text-link">
+          ▶ {language === 'de' ? 'Demo' : 'Watch demo'}
+        </a>
+      )}
+    </div>
+  );
+}
+
+function StageCard({ project, index, position, active, goTo, language }) {
+  const distance = useTransform(position, (value) => index - value);
+  const x = useTransform(distance, (value) => `${value * 104}%`);
+  const scale = useTransform(distance, (value) => 1 - Math.min(Math.abs(value), 1) * 0.12);
+  const rotateY = useTransform(distance, (value) => Math.max(-1, Math.min(1, value)) * -14);
+  const opacity = useTransform(distance, (value) => 1 - Math.min(Math.abs(value), 1) * 0.45);
+  const current = active === index;
+
+  return (
+    <motion.article
+      className={`absolute inset-0 grid grid-cols-12 overflow-hidden rounded-3xl bg-surface shadow-[0_24px_70px_rgba(61,109,255,0.2)] ${current ? '' : 'cursor-pointer'}`}
+      style={{ x, scale, rotateY, opacity }}
+      onClick={current ? undefined : (event) => { event.preventDefault(); goTo(index); }}
+      onFocus={current ? undefined : () => goTo(index)}
+    >
+      <div className="col-span-5 flex min-w-0 flex-col justify-center gap-4 p-7 xl:p-9 [@media(max-height:46rem)]:gap-3 [@media(max-height:46rem)]:py-4">
+        <CardCopy project={project} language={language} layout="stage" />
+        <CardLinks project={project} language={language} />
+      </div>
+      <div className="col-span-7 flex min-w-0 flex-col justify-center p-7 xl:p-9" style={{ backgroundColor: `var(--color-tone-${project.card.tone})` }}>
+        <Note project={project} language={language} />
+        <ProjectEvidence project={project} language={language} />
+      </div>
+    </motion.article>
+  );
+}
+
+// Large screens: the section pins while scrolling moves each project into the centre frame.
+function PinnedCarousel({ items, filter, filters, language }) {
   const trackRef = useRef(null);
+  const last = items.length - 1;
   const [active, setActive] = useState(0);
-  const reducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
+  const target = useTransform(scrollYProgress, (value) => dwell(value * last));
+  const position = useSpring(target, { stiffness: 260, damping: 36 });
+  useMotionValueEvent(target, 'change', (value) => setActive(Math.min(last, Math.max(0, Math.round(value)))));
 
-  useEffect(() => {
+  const scrollToProject = (index, behavior) => {
     const track = trackRef.current;
-    if (!track) return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => { if (entry.isIntersecting) setActive(Number(entry.target.dataset.index)); });
-    }, { root: track, threshold: 0.6 });
-    track.querySelectorAll('[data-index]').forEach((slide) => observer.observe(slide));
-    return () => observer.disconnect();
-  }, [items.length]);
-
-  useEffect(() => setActive(0), [items.map((item) => item.id).join()]);
-
-  const goTo = (index) => {
-    const slide = trackRef.current?.querySelector(`[data-index="${index}"]`);
-    slide?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
+    if (!track?.offsetHeight) return;
+    const start = track.getBoundingClientRect().top + window.scrollY;
+    const range = track.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: start + (last ? (range * index) / last : 0), behavior });
   };
 
-  if (!items.length) return null;
+  // A new filter starts from its first project.
+  const previousFilter = useRef(filter);
+  useEffect(() => {
+    if (previousFilter.current === filter) return;
+    previousFilter.current = filter;
+    setActive(0);
+    scrollToProject(0, 'instant');
+  }, [filter]);
+
   return (
-    <div className="space-y-4">
-      <div ref={trackRef} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none]" aria-roledescription="carousel" aria-label={language === 'de' ? 'Projekte' : 'Projects'}>
-        {items.map((project, index) => {
-          const names = transitionNames(project.id);
-          const href = `${BASE_URL}projects/${project.id}`;
-          return (
-            <article key={project.id} data-index={index} aria-roledescription="slide" aria-label={`${index + 1} / ${items.length}`} className="w-[86%] flex-none snap-start">
-              <a href={href} className="tactile flex h-full flex-col gap-4 rounded-3xl border border-white/10 bg-gradient-to-br from-[#15131c] to-[#0a0a10] p-5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent-400 max-md:[view-transition-name:var(--vt)]" style={{ '--vt': names.kicker }}>{pick(project.card.kicker, language)}</span>
-                <h3 className="font-display text-3xl font-semibold leading-[1.02] tracking-[-0.02em] text-white">
-                  <span className="max-md:[view-transition-name:var(--vt)]" style={{ '--vt': names.title }}>{project.card.title || project.title}</span>
-                </h3>
-                <p className="text-sm leading-relaxed text-slate-300">{pick(project.card.summary, language)}</p>
-                <div className="mt-auto rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                  <p className="font-mono text-xl font-bold text-white">{project.stats[0].value}</p>
-                  <p className="mt-1 text-[11px] text-slate-500">{project.stats[0].label}</p>
-                </div>
-                <span className="inline-flex min-h-11 items-center justify-center rounded-full bg-white font-mono text-xs font-bold text-[#09090F]">{language === 'de' ? 'Fallstudie öffnen →' : 'Open case study →'}</span>
-              </a>
-            </article>
-          );
-        })}
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={() => goTo(Math.max(0, active - 1))} disabled={active === 0} aria-label={language === 'de' ? 'Vorheriges Projekt' : 'Previous project'} className="tactile grid h-11 w-11 place-items-center rounded-full border border-white/15 text-slate-200 disabled:opacity-30">←</button>
-        <div className="flex gap-2" role="tablist" aria-label={language === 'de' ? 'Projekt wählen' : 'Choose project'}>
+    <div ref={trackRef} className="relative left-1/2 hidden w-screen -translate-x-1/2 stage:-mt-10 stage:block" style={{ height: `calc(100svh + ${last * SCROLL_PER_PROJECT}svh)` }}>
+      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center gap-5 overflow-clip pt-16">
+        {filters}
+        <div className="relative h-[min(31rem,calc(100svh-15rem))] w-[min(66rem,80vw)]" style={{ perspective: '1600px' }}>
           {items.map((project, index) => (
-            <button key={project.id} type="button" role="tab" aria-selected={active === index} aria-label={project.card.title || project.title} onClick={() => goTo(index)} className="grid h-11 w-6 place-items-center">
-              <span className={`block h-1.5 rounded-full transition-all duration-300 ${active === index ? 'w-5 bg-accent-400' : 'w-1.5 bg-white/25'}`} />
-            </button>
+            <StageCard key={project.id} project={project} index={index} position={position} active={active} goTo={(next) => scrollToProject(next, 'smooth')} language={language} />
           ))}
+          <div aria-hidden="true" className="pointer-events-none absolute -inset-2.5 border-[3px] border-hot">
+            <FrameHandles />
+            <span className="absolute -bottom-[2.1rem] left-1/2 -translate-x-1/2 whitespace-nowrap bg-hot px-2.5 py-1 text-xs font-bold text-page">{active + 1} / {items.length}</span>
+          </div>
         </div>
-        <button type="button" onClick={() => goTo(Math.min(items.length - 1, active + 1))} disabled={active === items.length - 1} aria-label={language === 'de' ? 'Nächstes Projekt' : 'Next project'} className="tactile grid h-11 w-11 place-items-center rounded-full border border-white/15 text-slate-200 disabled:opacity-30">→</button>
+        <div className="mt-6"><Pager items={items} active={active} goTo={(next) => scrollToProject(next, 'smooth')} language={language} /></div>
+      </div>
+    </div>
+  );
+}
+
+// One card of the vertical stack. It sticks near the top while the next card slides up over it.
+function StackCard({ project, index, count, language }) {
+  const startRef = useRef(null);
+  const cardRef = useRef(null);
+  const endRef = useRef(null);
+  const reducedMotion = useReducedMotion();
+  const isLast = index === count - 1;
+  // 0 when the next card enters at the bottom of the screen, 1 when it has covered this one.
+  const { scrollYProgress } = useScroll({ target: endRef, offset: ['start end', 'start 88px'] });
+  const scale = useTransform(scrollYProgress, [0.25, 1], [1, 0.92]);
+  const opacity = useTransform(scrollYProgress, [0.55, 1], [1, 0]);
+  const moves = !isLast && !reducedMotion;
+
+  // A card taller than the screen sticks only once its last line has been visible.
+  useEffect(() => {
+    const card = cardRef.current;
+    const place = () => {
+      const room = document.documentElement.clientHeight - card.offsetHeight - 24;
+      card.style.top = `${Math.min(88, room)}px`;
+    };
+    const observer = new ResizeObserver(place);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <div ref={startRef} aria-hidden="true" className="scroll-mt-[5.5rem]" />
+      <article
+        ref={cardRef}
+        className="mx-auto mb-8 max-w-xl motion-safe:sticky"
+        onFocus={(event) => { if (event.target.matches(':focus-visible')) startRef.current?.scrollIntoView({ block: 'start' }); }}
+      >
+        <motion.div className="flex origin-top flex-col gap-4 rounded-3xl border border-line bg-surface p-5 will-change-transform" style={moves ? { scale, opacity } : undefined}>
+          <CardCopy project={project} language={language} layout="stack" />
+          <div className="rounded-2xl p-4" style={{ backgroundColor: `var(--color-tone-${project.card.tone})` }}>
+            <Note project={project} language={language} />
+            <p className="text-xl font-bold text-ink">{project.stats[0].value}</p>
+            <p className="mt-1 text-xs text-muted">{project.stats[0].label}</p>
+          </div>
+          <div className="flex items-end justify-between gap-3">
+            <CardLinks project={project} language={language} />
+            <span className="flex-none bg-hot px-2 py-0.5 text-xs font-bold text-page">{index + 1} / {count}</span>
+          </div>
+        </motion.div>
+      </article>
+      {/* Where the next card starts. Unlike the cards, this marker never sticks, so it can be measured. */}
+      <div ref={endRef} aria-hidden="true" className="h-px" />
+    </>
+  );
+}
+
+// Phones and short windows: projects follow the page's own vertical scroll as a stack of cards.
+// With reduced motion it is a plain list.
+function ProjectStack({ items, filter, filters, language }) {
+  const rootRef = useRef(null);
+
+  // A new filter starts from its first project.
+  const previousFilter = useRef(filter);
+  useEffect(() => {
+    if (previousFilter.current === filter) return;
+    previousFilter.current = filter;
+    if (rootRef.current?.offsetHeight) rootRef.current.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }, [filter]);
+
+  return (
+    <div ref={rootRef} className="scroll-mt-[5.5rem] stage:hidden">
+      <div className="mb-6">{filters}</div>
+      {/* The key remakes the stack for each filter, so positions are measured afresh. */}
+      <div key={filter}>
+        {items.map((project, index) => (
+          <StackCard key={project.id} project={project} index={index} count={items.length} language={language} />
+        ))}
       </div>
     </div>
   );
@@ -141,66 +256,13 @@ function MobileStack({ items, language }) {
 
 export default function ProjectShowcase({ language }) {
   const [filter, setFilter] = useState('all');
-  const reducedMotion = useReducedMotion();
-  const matches = (project) => filter === 'all' || project.card.categories?.includes(filter);
-  const flagship = projects.filter((project) => project.card.shelf === 'featured' && matches(project));
-  const more = projects.filter((project) => project.card.shelf === 'more' && matches(project));
-  const counts = Object.fromEntries(FILTERS.map((item) => [item.id, projects.filter((project) => item.id === 'all' || project.card.categories?.includes(item.id)).length]));
+  const items = projects.filter((project) => filter === 'all' || project.card.categories?.includes(filter)).map((project) => localiseProject(project, language));
+  const filters = (id) => <LayoutGroup id={id}><Filters filter={filter} onChange={setFilter} language={language} /></LayoutGroup>;
 
   return (
-    <div className="space-y-6">
-      <LayoutGroup id="project-filters">
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label={language === 'de' ? 'Projekte filtern' : 'Filter projects'}>
-          {FILTERS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={filter === item.id}
-              onClick={() => setFilter(item.id)}
-              className={`tactile relative min-h-11 flex-none rounded-full px-4 font-mono text-xs transition-colors ${filter === item.id ? 'text-[#09090F]' : 'text-slate-300 hover:text-white'}`}
-            >
-              {filter === item.id && <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-full bg-white" transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }} />}
-              <span className="relative">{pick(item, language)} <span className="opacity-50">{counts[item.id]}</span></span>
-            </button>
-          ))}
-        </div>
-      </LayoutGroup>
-
-      <div className="md:hidden">
-        <MobileStack items={[...flagship, ...more]} language={language} />
-      </div>
-
-      <div className="hidden md:block">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {flagship.map((project, index) => (
-            <motion.div
-              key={project.id}
-              layout={!reducedMotion}
-              initial={reducedMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-              transition={{ duration: 0.35 }}
-            >
-              <Showcase project={project} index={index} language={language} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-
-        {more.length > 0 && (
-          <div className="space-y-6 border-t border-white/10 pt-12">
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-slate-400">{language === 'de' ? 'Weitere Arbeiten' : 'More work'}</p>
-            <motion.div layout={!reducedMotion} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              <AnimatePresence mode="popLayout" initial={false}>
-                {more.map((project) => (
-                  <motion.div key={project.id} layout={!reducedMotion} initial={reducedMotion ? false : { opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.3 }}>
-                    <ProjectCard project={project} language={language} />
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </motion.div>
-          </div>
-        )}
-      </div>
-    </div>
+    <>
+      <PinnedCarousel items={items} filter={filter} filters={filters('stage-filters')} language={language} />
+      <ProjectStack items={items} filter={filter} filters={filters('stack-filters')} language={language} />
+    </>
   );
 }

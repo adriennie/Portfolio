@@ -1,9 +1,16 @@
 ---
 import PortfolioGrid from '../components/PortfolioGrid.jsx';
+import ThemeHead from '../components/ThemeHead.astro';
+import VisitorStats from '../components/VisitorStats.astro';
+import { getPosts, readingMinutes } from '../lib/posts.js';
 import '../styles/global.css';
+
+// What the post cards need, in both languages.
+const card = (entry) => ({ title: entry.data.title, summary: entry.data.summary, note: entry.data.note, minutes: readingMinutes(entry) });
+const posts = (await getPosts()).map((post) => ({ slug: post.slug, tone: post.en.data.tone, en: card(post.en), de: card(post.de) }));
 ---
 
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
@@ -11,7 +18,8 @@ import '../styles/global.css';
 		<meta name="generator" content={Astro.generator} />
 		<title>Adrika Pradhan | Portfolio</title>
 		<meta name="description" content="Adrika Pradhan is an M.Sc. Artificial Intelligence student at USI Lugano, focused on LLM systems, applied machine learning, and scientific data." />
-		<meta name="theme-color" content="#05060d" />
+		<ThemeHead />
+		<VisitorStats />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content="Adrika Pradhan | AI Engineer & Researcher" />
 		<meta property="og:description" content="Projects and research in LLM systems, applied machine learning, and scientific data." />
@@ -23,30 +31,51 @@ import '../styles/global.css';
 		<meta name="twitter:description" content="Projects and research in LLM systems, applied machine learning, and scientific data." />
 		<meta name="twitter:image" content={new URL(`${import.meta.env.BASE_URL}/og/home.png`, Astro.site).href} />
 		<script is:inline>
-			// The portfolio should open at its introduction on every full page load.
-			// Section navigation still uses hashes while the app is already running.
-			// The one exception: "Back to Projects" from a case study returns to the project grid.
+			// The portfolio opens at its introduction, unless the link names a section (/#contact).
+			// Reloading always starts from the introduction again, except for "Back to Projects"
+			// from a case study, which returns to the project carousel. The browser's Back button
+			// returns to the exact position the visitor left, so they land on the same project.
 			let referrerPath = '';
 			try { referrerPath = document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname : ''; } catch { /* Ignore malformed referrers. */ }
 			const returningToProjects = location.hash === '#projects' && referrerPath.includes('/projects/');
 			if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-			if (location.hash && !returningToProjects) history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+			const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+			const isReload = navigationType === 'reload';
+			const savedPosition = navigationType === 'back_forward' ? Number(sessionStorage.getItem('home-scroll')) : 0;
+			window.addEventListener('pagehide', () => sessionStorage.setItem('home-scroll', String(window.scrollY)));
+			const linkedSection = ['projects', 'writing', 'terminal', 'about', 'skills', 'certificates', 'contact'].find((id) => location.hash === `#${id}`);
+			const startSection = returningToProjects ? 'projects' : isReload ? undefined : linkedSection;
+			if (location.hash && !startSection) history.replaceState(history.state, '', `${location.pathname}${location.search}`);
 
-			const resetPageScroll = () => {
-				requestAnimationFrame(() => requestAnimationFrame(() => {
-					document.documentElement.style.scrollBehavior = 'auto';
-					if (returningToProjects) document.getElementById('projects')?.scrollIntoView({ block: 'start' });
-					else window.scrollTo(0, 0);
-					document.documentElement.style.removeProperty('scroll-behavior');
-				}));
-			};
-			window.addEventListener('pageshow', resetPageScroll);
-			window.addEventListener('load', resetPageScroll, { once: true });
+			if (startSection || savedPosition) {
+				// The page changes height while React, fonts and images load, so keep the position
+				// aligned until shortly after load, or until the visitor takes over.
+				const align = () => {
+					if (savedPosition) window.scrollTo({ top: savedPosition, behavior: 'instant' });
+					else document.getElementById(startSection)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+				};
+				const resizeObserver = new ResizeObserver(align);
+				const takeOver = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+				const stop = () => {
+					resizeObserver.disconnect();
+					takeOver.forEach((type) => window.removeEventListener(type, stop));
+				};
+				takeOver.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+				document.addEventListener('DOMContentLoaded', () => resizeObserver.observe(document.body), { once: true });
+				window.addEventListener('load', () => { align(); setTimeout(stop, 2000); }, { once: true });
+			} else {
+				const resetPageScroll = () => {
+					requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' })));
+				};
+				// A page restored from the back/forward cache already has the right position.
+				window.addEventListener('pageshow', (event) => { if (!event.persisted) resetPageScroll(); });
+				window.addEventListener('load', resetPageScroll, { once: true });
+			}
 		</script>
 	</head>
-	<body class="bg-[#06080F] text-slate-100 antialiased selection:bg-accent-500/30 selection:text-accent-200 min-h-screen">
+	<body class="min-h-screen text-ink antialiased">
 		<main>
-			<PortfolioGrid client:load />
+			<PortfolioGrid client:load posts={posts} />
 		</main>
 	</body>
 </html>
