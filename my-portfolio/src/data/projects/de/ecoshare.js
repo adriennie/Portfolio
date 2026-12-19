@@ -1,6 +1,17 @@
 export default {
   subtitle: "B.Tech CSE Hauptprojekt 1 · Gruppenprojekt (2025 – 2026)",
   tagline: "Eine Nachbarschafts-App für Lebensmittel und Haushaltsgegenstände: per Foto und KI inserieren, Angebote in der Nähe finden und sicher übergeben, kostenlos oder gegen Community-Punkte.",
+  gallery: [
+    { alt: "Ansicht zum Entdecken mit Angeboten aus der Nähe und dem Grund für einen Vorschlag", caption: "Entdecken · was in der Nachbarschaft abzugeben ist" },
+    { alt: "Chat über eine Winterjacke, in dem eine Nachricht zur Prüfung zurückgehalten wurde", caption: "Chat · Nachrichten werden vor der Zustellung geprüft" },
+    { alt: "Ansicht zur Übergabe mit sechsstelligem Abholcode und abgeschlossenem Tausch", caption: "Übergabe · ein Einmalcode bestätigt sie" },
+    { alt: "Ansicht zur Wirkung mit vermiedenem CO₂, einem wachsenden Baum und Abzeichen", caption: "Wirkung · vermiedenes CO₂ und Abzeichen" }
+  ],
+  brief: {
+    problem: "Gute Lebensmittel und Haushaltsgegenstände landen im Müll, obwohl jemand ein paar Straßen weiter sie brauchen könnte.",
+    did: "In der Gruppe habe ich Ansichten der ersten Version gebaut. Beim Neubau 2026 kamen von mir die API, die Datenbankregeln, der KI-Dienst und die neuen Ansichten.",
+    found: "Ein funktionierender Prototyp: Aus einem Foto wird ein Entwurf fürs Inserat, und ein Einmalcode bestätigt die Übergabe. Er läuft mit Demodaten, noch nicht mit einer echten Community."
+  },
   video: { title: "EcoShare-Demo in einer Minute" },
   artifacts: {
     type: "Aus dem Repository",
@@ -70,7 +81,7 @@ export default {
     ],
     capabilities: ["KI-Inserate", "pgvector-Feed", "Echtzeit-Chat", "Punktekonto", "Moderation"]
   },
-  stats: [{ label: "Projekt", value: "Hauptprojekt 1 · Gruppe" }, { label: "KI-Aufrufe", value: "Immer mit Zeitlimit + Ausweichlösung" }, { label: "Abholcode", value: "6 Ziffern · Sperre nach 5 Versuchen" }],
+  stats: [{ label: "Von der KI richtig sortierte Demofotos", value: "14 von 14" }, { label: "KI-Aufrufe", value: "Immer mit Zeitlimit + Ausweichlösung" }, { label: "Abholcode", value: "6 Ziffern · Sperre nach 5 Versuchen" }],
   overview: "Jeden Tag landen gute Lebensmittel und Haushaltsgegenstände im Müll, obwohl jemand ein paar Straßen weiter sie brauchen könnte. EcoShare, als Gruppe für das B.Tech CSE Hauptprojekt 1 gebaut, macht das Weitergeben so einfach wie ein Foto und die Übergabe verlässlich: KI entwirft das Inserat, ein sortierter Feed zeigt Angebote in der Nähe, und ein einmaliger Abholcode bestätigt jeden Tausch.",
   keyModules: [
     { name: "KI-Inserate", desc: "Vision-Language-Modelle oder lokales CLIP und BLIP machen aus einem Foto ein prüfbares Inserat." },

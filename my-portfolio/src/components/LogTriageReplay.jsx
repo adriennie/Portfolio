@@ -62,7 +62,7 @@ export default function LogTriageReplay({ language }) {
       <div className="flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
           <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-link">{t('Recorded stream replay', 'Aufgezeichneter Lauf')}</span>
-          <h3 className="text-lg font-bold text-ink sm:text-xl">{t('2,000 HDFS lines, four chunks, every citation checked', '2.000 HDFS-Zeilen, vier Blöcke, jedes Zitat geprüft')}</h3>
+          <h3 className="text-lg font-bold text-ink sm:text-xl">{t('2,000 HDFS lines in four chunks', '2.000 HDFS-Zeilen in vier Blöcken')}</h3>
           <p className="max-w-2xl text-[11px] leading-relaxed text-muted">
             {t(`Chunk numbers come from the repository’s recorded run; the log lines are real lines from ${source}. Highlighted lines are the ones the analyze run cited.`, `Die Werte je Block stammen aus dem aufgezeichneten Lauf im Repository, die Logzeilen sind echte Zeilen aus ${source}. Hervorgehoben sind die Zeilen, die der analyze-Lauf zitiert hat.`)}
           </p>
@@ -134,9 +134,9 @@ export default function LogTriageReplay({ language }) {
 
       <div className="rounded-2xl border border-line bg-mist p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wide text-link">{t('Citation guardrail', 'Zitatprüfung')} · analyze --limit 3</span>
+          <span className="font-mono text-[10px] uppercase tracking-wide text-link">{t('Citation check', 'Zitatprüfung')} · analyze --limit 3</span>
           <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition-colors ${finished ? 'border-good-line bg-emerald-400/10 text-good' : 'border-line text-muted'}`}>
-            {finished ? t('PASSED · 0.00% hallucination', 'BESTANDEN · 0,00 % erfunden') : t('waiting for stream…', 'wartet auf den Datenstrom …')}
+            {finished ? t('lines exist · no AI yet', 'Zeilen vorhanden · noch ohne KI') : t('waiting for stream…', 'wartet auf den Datenstrom …')}
           </span>
         </div>
         <ul className="space-y-2 font-mono text-[11px]">
@@ -152,7 +152,7 @@ export default function LogTriageReplay({ language }) {
             );
           })}
         </ul>
-        <p className="mt-3 text-[10px] leading-relaxed text-muted">{t('The full analyze run verified 24/24 citations. The stream and analyze runs are separate recorded commands (52 and 24 anomalies respectively).', 'Der vollständige analyze-Lauf bestätigte 24/24 Zitate. stream und analyze sind getrennte aufgezeichnete Befehle (52 und 24 Anomalien).')}</p>
+        <p className="mt-3 text-[10px] leading-relaxed text-muted">{t('No AI model is connected yet: the code cites lines it has just read, so all 24 of 24 exist. The stream and analyze runs are separate recorded commands (52 and 24 anomalies respectively).', 'Noch ist kein KI-Modell angeschlossen: Der Code zitiert Zeilen, die er gerade gelesen hat, deshalb gibt es alle 24 von 24. stream und analyze sind getrennte aufgezeichnete Befehle (52 und 24 Anomalien).')}</p>
       </div>
     </div>
   );

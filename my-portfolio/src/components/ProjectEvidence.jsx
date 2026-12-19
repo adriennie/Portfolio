@@ -6,12 +6,10 @@ const BASE_URL = `${import.meta.env.BASE_URL}/`;
 
 // Recorded values, copied from each project's checked-in results.
 const throughput = [
-  { batch: 1, vllm: 30.05, hf: 18.77 },
-  { batch: 2, vllm: 50.13, hf: 18.19 },
-  { batch: 4, vllm: 116.06, hf: 36.04 },
-  { batch: 8, vllm: 226.98, hf: 61.42 },
-  { batch: 16, vllm: 270.61, hf: 107.0 },
-  { batch: 32, vllm: 877.69, hf: 173.45 },
+  { batch: 1, vllm: 11.97, hf: 9.33 },
+  { batch: 4, vllm: 54.89, hf: 99.64 },
+  { batch: 16, vllm: 236.68, hf: 403.23 },
+  { batch: 32, vllm: 858.6, hf: 286.29 },
 ];
 const ranks = [
   { rank: 4, params: 544768, loss: 2.4458 },
@@ -62,7 +60,7 @@ function ThroughputChart({ t }) {
   const max = 900;
   return (
     <div>
-      <div className="flex h-44 items-end gap-3 sm:h-52" role="img" aria-label={t('Throughput in tokens per second by batch size: vLLM reaches 877.69 at batch 32 versus 173.45 for Hugging Face Transformers.', 'Durchsatz in Tokens pro Sekunde nach Batchgröße: vLLM erreicht 877,69 bei Batch 32, Hugging Face Transformers 173,45.')}>
+      <div className="flex h-44 items-end gap-3 sm:h-52" role="img" aria-label={t('Throughput in tokens per second by batch size: vLLM reaches 858.60 at batch 32 versus 286.29 for Hugging Face, but is slower at batches 4 and 16.', 'Durchsatz in Tokens pro Sekunde nach Batchgröße: vLLM erreicht 858,60 bei Batch 32, Hugging Face 286,29; bei Batch 4 und 16 ist vLLM langsamer.')}>
         {throughput.map((row, index) => (
           <div key={row.batch} className="flex h-full flex-1 flex-col justify-end gap-1">
             <div className="flex h-full items-end gap-1">
@@ -75,10 +73,10 @@ function ThroughputChart({ t }) {
       </div>
       <div className="mt-3 flex flex-wrap gap-4 font-mono text-[10px] text-muted">
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-accent-600" />vLLM</span>
-        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-slate-400" />HF Transformers</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-slate-400" />Hugging Face</span>
         <span>{t('tok/s by batch size', 'tok/s nach Batchgröße')}</span>
       </div>
-      <Caption>{t('Notebook measurements on one Tesla T4. A separate generate() run puts batch 32 at 1.43×, not 5.06×.', 'Notebook-Messungen auf einer Tesla T4. Ein eigener generate()-Lauf ergibt bei Batch 32 nur 1,43×, nicht 5,06×.')}</Caption>
+      <Caption>{t('One run per batch size, one Tesla T4. Counting only new tokens for both, batch 32 is 3.56×.', 'Ein Lauf je Batchgröße auf einer Tesla T4. Zählt man nur neue Tokens, sind es bei Batch 32 3,56×.')}</Caption>
     </div>
   );
 }
@@ -98,14 +96,14 @@ function ChunkChart({ t, number }) {
         ))}
       </div>
       <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-        {[[number(2000), t('lines streamed', 'Zeilen verarbeitet')], ['52', t('anomalies flagged', 'Anomalien markiert')], ['24/24', t('citations verified', 'Zitate bestätigt')]].map(([value, label]) => (
+        {[[number(2000), t('lines streamed', 'Zeilen verarbeitet')], ['52', t('anomalies flagged', 'Anomalien markiert')], ['1 / 304', t('labelled anomalies found', 'Labels gefunden')]].map(([value, label]) => (
           <div key={label} className="rounded-xl border border-line bg-mist px-2 py-3">
             <div className="font-mono text-base font-bold text-ink">{value}</div>
             <div className="mt-1 text-[10px] text-muted">{label}</div>
           </div>
         ))}
       </div>
-      <Caption>{t('Recorded HDFS_2k run. Warm chunks reuse Drain3 state and cached vectors.', 'Aufgezeichneter HDFS_2k-Lauf. Spätere Blöcke nutzen den Drain3-Zustand und gespeicherte Vektoren.')}</Caption>
+      <Caption>{t('Recorded HDFS_2k run. Warm chunks reuse Drain3 state and cached vectors. 1 / 304 comes from the separate evaluation run.', 'Aufgezeichneter HDFS_2k-Lauf. Spätere Blöcke nutzen den Drain3-Zustand und gespeicherte Vektoren. 1 / 304 stammt aus dem getrennten Evaluationslauf.')}</Caption>
     </div>
   );
 }

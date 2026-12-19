@@ -2,12 +2,15 @@
 import PortfolioGrid from '../components/PortfolioGrid.jsx';
 import ThemeHead from '../components/ThemeHead.astro';
 import VisitorStats from '../components/VisitorStats.astro';
+import { projects } from '../data/projects/index.js';
 import { getPosts, readingMinutes } from '../lib/posts.js';
 import '../styles/global.css';
 
 // What the post cards need, in both languages.
 const card = (entry) => ({ title: entry.data.title, summary: entry.data.summary, note: entry.data.note, minutes: readingMinutes(entry) });
-const posts = (await getPosts()).map((post) => ({ slug: post.slug, tone: post.en.data.tone, en: card(post.en), de: card(post.de) }));
+// A post card has the colours of the project it is about.
+const toneOf = (id) => projects.find((project) => project.id === id).card.tone;
+const posts = (await getPosts()).map((post) => ({ slug: post.slug, tone: toneOf(post.en.data.project), en: card(post.en), de: card(post.de) }));
 ---
 
 <html lang="en" data-theme="dark">
@@ -32,18 +35,18 @@ const posts = (await getPosts()).map((post) => ({ slug: post.slug, tone: post.en
 		<meta name="twitter:image" content={new URL(`${import.meta.env.BASE_URL}/og/home.png`, Astro.site).href} />
 		<script is:inline>
 			// The portfolio opens at its introduction, unless the link names a section (/#contact).
-			// Reloading always starts from the introduction again, except for "Back to Projects"
-			// from a case study, which returns to the project carousel. The browser's Back button
+			// Reloading always starts from the introduction again, except for "Back to my site"
+			// from the "All projects" page, which returns to the project carousel. The browser's Back button
 			// returns to the exact position the visitor left, so they land on the same project.
 			let referrerPath = '';
 			try { referrerPath = document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname : ''; } catch { /* Ignore malformed referrers. */ }
-			const returningToProjects = location.hash === '#projects' && referrerPath.includes('/projects/');
+			const returningToProjects = location.hash === '#projects' && /\/projects\/?/.test(referrerPath);
 			if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 			const navigationType = performance.getEntriesByType('navigation')[0]?.type;
 			const isReload = navigationType === 'reload';
 			const savedPosition = navigationType === 'back_forward' ? Number(sessionStorage.getItem('home-scroll')) : 0;
 			window.addEventListener('pagehide', () => sessionStorage.setItem('home-scroll', String(window.scrollY)));
-			const linkedSection = ['projects', 'writing', 'terminal', 'about', 'skills', 'certificates', 'contact'].find((id) => location.hash === `#${id}`);
+			const linkedSection = ['projects', 'writing', 'about', 'skills', 'certificates', 'contact'].find((id) => location.hash === `#${id}`);
 			const startSection = returningToProjects ? 'projects' : isReload ? undefined : linkedSection;
 			if (location.hash && !startSection) history.replaceState(history.state, '', `${location.pathname}${location.search}`);
 

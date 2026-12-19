@@ -4,7 +4,7 @@ export default {
     categories: ["ml"],
     visual: "none",
     title: "Astronomical Denoising: What Went Wrong",
-    tone: "violet",
+    tone: "copper",
     note: { en: "the one that went all black", de: "das mit den schwarzen Bildern" },
     kicker: { en: "LEARNING PROJECT · DEEP LEARNING (2024 – 2025)", de: "LERNPROJEKT · DEEP LEARNING (2024 – 2025)" },
     summary: {
@@ -16,6 +16,12 @@ export default {
   title: "Astronomical Denoising & Detection",
   subtitle: "Learning Project · Deep Learning (2024 – 2025)",
   tagline: "A convolutional autoencoder and a small YOLO-style detector for noisy telescope images. The headline results did not hold up: this page explains why, and what fixed the denoiser when I ran it again.",
+  cover: { src: "projects/astronomical-image-processing/denoising-samples.jpg", width: 1400, height: 900, alt: "Three telescope images in five columns: noisy, non-local means, original autoencoder, residual U-Net, and clean. The original autoencoder’s column is completely black.", caption: "CAE is my original network: all black. Res-U-Net-16 is the rerun. Clean is the target." },
+  brief: {
+    problem: "Telescope images are noisy. I wanted to clean them up first, then detect objects in the cleaned images.",
+    did: "I trained a denoiser and a small detector. Later I went back and checked my own results.",
+    found: "The original numbers didn’t hold up: the denoiser output was black. A rerun with a better network fixed it and reached 30.68 dB. The detector is still unproven."
+  },
   githubUrl: "https://github.com/adriennie/Astronomical-Image-Processing",
   tags: ["TensorFlow / Keras", "OpenCV", "Python", "Autoencoder"],
   artifacts: {
@@ -91,11 +97,7 @@ export default {
 ├── Input: 128 × 128 DeepSpaceYOLO images with synthetic Gaussian noise (σ = 0.2)
 ├── Denoiser: Convolutional autoencoder trained with MSE; collapsed to near-black output
 └── Detector: 16 × 16 grid CNN trained on all-zero dummy labels; never evaluated on real boxes`,
-  stats: [
-    { label: "Status", value: "Learning project" },
-    { label: "Denoiser validation loss", value: "Flat at 0.0112" },
-    { label: "Denoiser after the rerun", value: "30.68 dB PSNR" }
-  ],
+  stats: [{ label: "Denoiser after the rerun", value: "30.68 dB PSNR" }, { label: "Best classic filter, for comparison", value: "25.30 dB PSNR" }, { label: "Original denoiser", value: "All-black output" }],
   overview: "This was my first attempt at an end-to-end deep learning study: denoise noisy telescope images with a convolutional autoencoder, then detect objects in the cleaned images. I originally reported 27.52 dB PSNR, 0.88 SSIM, and a mean IoU rising from 0.51 to 0.69. Re-reading the notebook later, none of those numbers hold up: the denoiser produced near-black images, the IoU values were random, and the comparison baselines were typed in by hand. A seeded rerun later fixed the denoiser; the detector is still unproven.",
   keyModules: [
     { name: "Denoising Autoencoder", desc: "Encoder–decoder network trained with MSE. Its outputs collapsed to near-black, which mostly-dark images make look like a good score." },

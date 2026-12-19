@@ -134,10 +134,10 @@ export default function VllmPlayground({ language }) {
     <div className="min-w-0 space-y-6 rounded-3xl border border-line bg-surface p-4 shadow-2xl backdrop-blur-xl sm:p-7">
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
-          <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-link">{t('Interactive benchmark replay', 'Benchmark zum Ausprobieren')}</span>
+          <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-link">{t('Interactive replay · earlier runs', 'Zum Ausprobieren · frühere Läufe')}</span>
           <h3 className="text-lg font-bold text-ink sm:text-xl">{t('PagedAttention throughput, side by side', 'Durchsatz im direkten Vergleich')}</h3>
           <p className="max-w-2xl text-[11px] leading-relaxed text-muted">
-            {t('Recorded Qwen2.5-1.5B-Instruct values from notebooks on an NVIDIA Tesla T4. Select a batch size to compare the separate Hugging Face paths.', 'Aufgezeichnete Werte für Qwen2.5-1.5B-Instruct aus Notebooks auf einer NVIDIA Tesla T4. Wähle eine Batchgröße, um die beiden Hugging-Face-Wege zu vergleichen.')}
+            {t('Earlier Qwen2.5-1.5B-Instruct runs from separate sessions on an NVIDIA Tesla T4; the single-session results are in the table on this page. Select a batch size to compare the separate Hugging Face paths.', 'Frühere Läufe mit Qwen2.5-1.5B-Instruct aus getrennten Sitzungen auf einer NVIDIA Tesla T4; die Ergebnisse aus einer Sitzung stehen in der Tabelle auf dieser Seite. Wähle eine Batchgröße, um die beiden Hugging-Face-Wege zu vergleichen.')}
           </p>
         </div>
         <div className="w-fit rounded-xl border border-accent-500/30 bg-accent-600/10 px-3 py-2 font-mono text-xs text-link">
@@ -173,7 +173,7 @@ export default function VllmPlayground({ language }) {
         {[
           { label: 'vLLM · PagedAttention', value: data.vllm, color: 'from-accent-600 to-neon-500' },
           { label: 'HF Transformers', value: data.transformers, color: 'from-slate-500 to-slate-600' },
-          { label: 'HF generate()', value: data.generate, color: 'from-violet-400 to-indigo-500' },
+          { label: 'HF generate()', value: data.generate, color: 'from-slate-400 to-slate-500' },
         ].map((metric) => (
           <div key={metric.label} className="space-y-3 rounded-2xl border border-line bg-mist p-4">
             <div className="text-[10px] font-mono uppercase tracking-wide text-muted">{metric.label}</div>

@@ -1,0 +1,58 @@
+/* One colour theme per project (`card.tone`), used on its page and on its cards.
+   A theme is two numbers: a hue and how strong the colour is. Every shade below comes from them.
+   The lightness is the same in all themes, so text is equally readable in each.
+   Put data-tone="…" on an element to theme everything inside it. */
+
+[data-tone="rose"] { --tone-h: 10; --tone-c: 0.175; }
+[data-tone="violet"] { --tone-h: 292; --tone-c: 0.2; }
+[data-tone="blue"] { --tone-h: 264; --tone-c: 0.2; }
+[data-tone="gold"] { --tone-h: 74; --tone-c: 0.112; }
+[data-tone="teal"] { --tone-h: 200; --tone-c: 0.085; }
+[data-tone="green"] { --tone-h: 150; --tone-c: 0.125; }
+[data-tone="plum"] { --tone-h: 330; --tone-c: 0.18; }
+[data-tone="copper"] { --tone-h: 38; --tone-c: 0.14; }
+
+[data-tone] {
+	/* Buttons, bars, and borders: the same in dark and light. */
+	--color-accent-50: oklch(0.97 calc(var(--tone-c) * 0.08) var(--tone-h));
+	--color-accent-100: oklch(0.93 calc(var(--tone-c) * 0.2) var(--tone-h));
+	--color-accent-200: oklch(0.88 calc(var(--tone-c) * 0.35) var(--tone-h));
+	--color-accent-300: oklch(0.8 calc(var(--tone-c) * 0.6) var(--tone-h));
+	--color-accent-400: oklch(0.7 calc(var(--tone-c) * 0.9) var(--tone-h));
+	--color-accent-500: oklch(0.6 var(--tone-c) var(--tone-h));
+	--color-accent-600: oklch(0.51 var(--tone-c) var(--tone-h));
+	--color-accent-700: oklch(0.44 calc(var(--tone-c) * 0.9) var(--tone-h));
+	--color-accent-800: oklch(0.37 calc(var(--tone-c) * 0.75) var(--tone-h));
+	--color-accent-900: oklch(0.31 calc(var(--tone-c) * 0.6) var(--tone-h));
+	--color-accent-950: oklch(0.22 calc(var(--tone-c) * 0.4) var(--tone-h));
+	--color-neon-400: oklch(0.8 calc(var(--tone-c) * 0.7) var(--tone-h));
+	--color-neon-500: oklch(0.75 calc(var(--tone-c) * 0.8) var(--tone-h));
+	--color-neon-600: oklch(0.44 calc(var(--tone-c) * 0.9) var(--tone-h));
+
+	/* Dark theme. */
+	--color-page: oklch(0.14 calc(var(--tone-c) * 0.1) var(--tone-h));
+	--color-surface: oklch(0.175 calc(var(--tone-c) * 0.13) var(--tone-h));
+	--color-mist: oklch(0.21 calc(var(--tone-c) * 0.17) var(--tone-h));
+	--color-tint: oklch(0.26 calc(var(--tone-c) * 0.28) var(--tone-h));
+	--color-line: oklch(0.32 calc(var(--tone-c) * 0.28) var(--tone-h));
+	--color-tone: oklch(0.235 calc(var(--tone-c) * 0.33) var(--tone-h));
+	--color-link: oklch(0.8 calc(var(--tone-c) * 0.6) var(--tone-h));
+	--color-hot: oklch(0.76 calc(var(--tone-c) * 0.85) var(--tone-h));
+	--color-stage-from: oklch(0.2 calc(var(--tone-c) * 0.35) var(--tone-h));
+	--color-stage-to: oklch(0.4 calc(var(--tone-c) * 0.75) var(--tone-h));
+	--page-glow: none;
+}
+
+[data-theme="light"][data-tone],
+[data-theme="light"] [data-tone] {
+	--color-page: #ffffff;
+	--color-surface: #ffffff;
+	--color-mist: oklch(0.975 calc(var(--tone-c) * 0.06) var(--tone-h));
+	--color-tint: oklch(0.945 calc(var(--tone-c) * 0.15) var(--tone-h));
+	--color-line: oklch(0.89 calc(var(--tone-c) * 0.22) var(--tone-h));
+	--color-tone: oklch(0.95 calc(var(--tone-c) * 0.15) var(--tone-h));
+	--color-link: oklch(0.46 calc(var(--tone-c) * 0.95) var(--tone-h));
+	--color-hot: oklch(0.5 var(--tone-c) var(--tone-h));
+	--color-stage-from: oklch(0.43 calc(var(--tone-c) * 0.9) var(--tone-h));
+	--color-stage-to: oklch(0.51 var(--tone-c) var(--tone-h));
+}

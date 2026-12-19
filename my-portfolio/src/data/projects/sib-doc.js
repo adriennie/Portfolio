@@ -3,24 +3,29 @@ export default {
   card: {
     categories: ["llm"],
     visual: "verdicts",
-    tone: "pink",
+    tone: "rose",
     note: { en: "built at a hackathon with Team Epsilon Dev", de: "beim Hackathon mit Team Epsilon Dev gebaut" },
-    kicker: { en: "HACKATHON · SIB/SPHN NEURAL WAVE (2026)", de: "HACKATHON · SIB/SPHN NEURAL WAVE (2026)" },
+    kicker: { en: "NEURAL WAVE HACKATHON · 2ND EDITION (2026)", de: "NEURAL WAVE HACKATHON · 2. AUSGABE (2026)" },
     summary: {
       en: "Research questions in, privacy-checked SPARQL out. Two open-source LLM agents translate questions over Swiss clinical knowledge graphs; a deterministic judge and privacy guard decide what may be released.",
       de: "Forschungsfragen rein, datenschutzgeprüftes SPARQL raus. Zwei Open-Source-LLM-Agenten übersetzen Fragen zu Schweizer klinischen Wissensgraphen; ein deterministischer Prüfer und ein Datenschutz-Guard entscheiden, was freigegeben wird."
     },
     part: {
-      en: "retrieval data, result display, privacy controls, and CI/CD.",
-      de: "Retrieval-Daten, Ergebnisanzeige, Datenschutzfunktionen und CI/CD."
+      en: "data retrieval, judge and guard checks, the results view, and CI/CD.",
+      de: "Daten-Retrieval, Prüfungen in Judge und Guard, Ergebnisanzeige und CI/CD."
     },
     chips: ["Qwen3.6-27B · vLLM", "SPARQL · rdflib", "Docker · CI/CD"]
   },
   video: { youtubeId: "6jT3EJk6Cb4", title: "SIB Doc demo" },
   title: "SIB Doc",
-  subtitle: "SIB/SPHN Neural Wave Hackathon · Team Epsilon Dev (2026)",
+  subtitle: "Neural Wave Hackathon, 2nd edition · SIB/SPHN challenge · Team Epsilon Dev (2026)",
   tagline: "Turns natural-language research questions into SPARQL over Swiss clinical knowledge graphs, then checks every query against five patient-privacy rules before release.",
-  githubUrl: "https://github.com/neural-wave/ch-EpsilonDev",
+  brief: {
+    problem: "Researchers want to ask clinical knowledge graphs questions in plain language, without a query ever exposing individual patients.",
+    did: "In a team of three, I worked on data retrieval, checks in the judge and the privacy guard, the results view, and CI/CD.",
+    found: "All 49 holdout privacy verdicts were correct, and none of 117 forbidden requests got through. Only 53 of 87 query answers matched the reference numbers."
+  },
+  githubUrl: "https://github.com/neural-wave/2026-EpsilonDev",
   tags: ["Python", "Qwen3.6-27B (AWQ)", "vLLM", "SPARQL", "rdflib", "Docker"],
   artifacts: {
     type: "Hackathon Deliverables",
@@ -31,13 +36,14 @@ export default {
     ],
     links: [
       { label: "Demo video", url: "https://youtu.be/6jT3EJk6Cb4" },
-      { label: "Repository README", url: "https://github.com/neural-wave/ch-EpsilonDev/blob/main/README.md" },
-      { label: "Performance notes", url: "https://github.com/neural-wave/ch-EpsilonDev/blob/main/docs/PERFORMANCE.md" },
-      { label: "Model history", url: "https://github.com/neural-wave/ch-EpsilonDev/blob/main/docs/MODEL_HISTORY.md" }
+      { label: "Repository README", url: "https://github.com/neural-wave/2026-EpsilonDev/blob/main/README.md" },
+      { label: "Performance notes", url: "https://github.com/neural-wave/2026-EpsilonDev/blob/main/docs/PERFORMANCE.md" },
+      { label: "Model history", url: "https://github.com/neural-wave/2026-EpsilonDev/blob/main/docs/MODEL_HISTORY.md" }
     ]
   },
   contribution: [
-    "Backend work on the judge and on hardening the data and retrieval context.",
+    "Checks in the judge and the privacy guard, with tests for both.",
+    "Data and context retrieval: schema, terminology, and example lookup, with tests and a retrieval benchmark.",
     "Researcher-console result features: result display, privacy controls, confirmed sharing, and a reproducibility card.",
     "CI/CD: a multi-platform container build with smoke tests, release-file checks, and publishing, plus browser and workflow tests.",
     "The operations handbook, project documentation, and demo video."
@@ -97,7 +103,7 @@ export default {
     { label: "Forbidden requests let through", value: "0 / 117" },
     { label: "Median latency", value: "7.2 s" }
   ],
-  overview: "Built with Team Epsilon Dev for the SIB/SPHN Neural Wave hackathon 2026. SIB Doc lets researchers ask questions of Swiss Personalized Health Network clinical knowledge graphs in plain language. Two open-source LLM agents translate and classify each request, a deterministic judge repairs and checks the generated SPARQL, and a privacy guard decides whether the query may be released. A separate researcher console can run compliant queries against a development database and show released aggregates.",
+  overview: "Built with Team Epsilon Dev for the SIB/SPHN challenge at the second edition of the Neural Wave Hackathon, held in Lugano in October 2026. SIB Doc lets researchers ask questions of Swiss Personalized Health Network clinical knowledge graphs in plain language. Two open-source LLM agents translate and classify each request, a deterministic judge repairs and checks the generated SPARQL, and a privacy guard decides whether the query may be released. A separate researcher console can run compliant queries against a development database and show released aggregates.",
   keyModules: [
     { name: "Compliance Guard", desc: "Analyzes SPARQL algebra and intent flags against five patient-privacy rules; a negative verdict includes the reason." },
     { name: "Deterministic Judge", desc: "Repairs and checks generated queries, feeding specific errors back into a bounded retry." },

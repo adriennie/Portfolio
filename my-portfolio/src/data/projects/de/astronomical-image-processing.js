@@ -2,6 +2,12 @@ export default {
   title: "Astronomische Bilder: Entrauschen und Erkennen",
   subtitle: "Lernprojekt · Deep Learning (2024 – 2025)",
   tagline: "Ein Convolutional Autoencoder und ein kleiner Detektor im YOLO-Stil für verrauschte Teleskopbilder. Die ursprünglichen Ergebnisse hielten nicht stand: Diese Seite erklärt, warum, und was den Entrauscher im zweiten Anlauf repariert hat.",
+  cover: { alt: "Drei Teleskopbilder in fünf Spalten: verrauscht, Non-local Means, ursprünglicher Autoencoder, Residual-U-Net und sauber. Die Spalte des ursprünglichen Autoencoders ist komplett schwarz.", caption: "CAE ist mein ursprüngliches Netz: alles schwarz. Res-U-Net-16 ist der zweite Anlauf, Clean das Ziel." },
+  brief: {
+    problem: "Teleskopbilder rauschen. Ich wollte sie erst bereinigen und dann Objekte in den bereinigten Bildern erkennen.",
+    did: "Ich habe einen Entrauscher und einen kleinen Detektor trainiert. Später habe ich meine eigenen Ergebnisse überprüft.",
+    found: "Die ursprünglichen Zahlen hielten nicht stand: Der Entrauscher gab nur Schwarz aus. Ein zweiter Anlauf mit einem besseren Netz hat ihn repariert und 30,68 dB erreicht. Für den Detektor fehlt der Nachweis weiterhin."
+  },
   artifacts: {
     type: "Ursprüngliche Artefakte",
     items: ["Notebook für Training und Auswertung", "LaTeX-Manuskript (mit den ursprünglichen Zahlen)", "Abbildungen, auch die schwarzen „entrauschten“ Bilder"],
@@ -61,7 +67,7 @@ export default {
 ├── Eingabe: DeepSpaceYOLO-Bilder mit 128 × 128 Pixeln und künstlichem gaußschem Rauschen (σ = 0,2)
 ├── Entrauscher: Convolutional Autoencoder, mit MSE trainiert; gab am Ende fast nur Schwarz aus
 └── Detektor: CNN mit 16 × 16 Raster, mit Null-Labels trainiert; nie an echten Boxen gemessen`,
-  stats: [{ label: "Status", value: "Lernprojekt" }, { label: "Validierungsverlust des Entrauschers", value: "Konstant bei 0,0112" }, { label: "Entrauscher im zweiten Anlauf", value: "30,68 dB PSNR" }],
+  stats: [{ label: "Entrauscher im zweiten Anlauf", value: "30,68 dB PSNR" }, { label: "Bester klassischer Filter zum Vergleich", value: "25,30 dB PSNR" }, { label: "Ursprünglicher Entrauscher", value: "Nur schwarze Bilder" }],
   overview: "Das war mein erster Versuch einer vollständigen Deep-Learning-Studie: verrauschte Teleskopbilder mit einem Convolutional Autoencoder entrauschen und dann Objekte in den bereinigten Bildern erkennen. Ursprünglich habe ich 27,52 dB PSNR, 0,88 SSIM und einen mittleren IoU angegeben, der von 0,51 auf 0,69 steigt. Beim späteren Lesen des Notebooks hielt keine dieser Zahlen stand: Der Entrauscher gab fast schwarze Bilder aus, die IoU-Werte waren zufällig, und die Vergleichswerte waren von Hand eingetippt. Ein zweiter Anlauf mit festem Seed hat den Entrauscher repariert; für den Detektor fehlt der Nachweis weiterhin.",
   keyModules: [
     { name: "Autoencoder zum Entrauschen", desc: "Encoder-Decoder-Netz, mit MSE trainiert. Es gab fast nur Schwarz aus, was bei überwiegend dunklen Bildern wie ein gutes Ergebnis aussieht." },

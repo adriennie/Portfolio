@@ -1,6 +1,11 @@
 export default {
-  subtitle: "SIB/SPHN Neural Wave Hackathon · Team Epsilon Dev (2026)",
+  subtitle: "Neural Wave Hackathon, 2. Ausgabe · SIB/SPHN-Challenge · Team Epsilon Dev (2026)",
   tagline: "Übersetzt Forschungsfragen in natürlicher Sprache in SPARQL für Schweizer klinische Wissensgraphen und prüft jede Abfrage vor der Freigabe gegen fünf Datenschutzregeln.",
+  brief: {
+    problem: "Forschende möchten klinische Wissensgraphen in Alltagssprache befragen, ohne dass eine Abfrage je einzelne Patientendaten preisgibt.",
+    did: "Im Dreierteam habe ich am Daten-Retrieval, an Prüfungen in Judge und Datenschutz-Guard, an der Ergebnisanzeige und an CI/CD gearbeitet.",
+    found: "Alle 49 Datenschutzentscheidungen im Holdout waren richtig, und keine von 117 verbotenen Anfragen kam durch. Nur 53 von 87 Antworten entsprachen den Referenzzahlen."
+  },
   video: { title: "SIB-Doc-Demo" },
   artifacts: {
     type: "Ergebnisse des Hackathons",
@@ -12,7 +17,8 @@ export default {
     links: [{ label: "Demovideo" }, { label: "README im Repository" }, { label: "Notizen zur Leistung" }, { label: "Modellhistorie" }]
   },
   contribution: [
-    "Backend-Arbeit am Judge und an einem robusteren Daten- und Retrieval-Kontext.",
+    "Prüfungen im Judge und im Datenschutz-Guard, mit Tests für beide.",
+    "Daten- und Kontext-Retrieval: Suche nach Schema, Terminologie und Beispielen, mit Tests und einem Retrieval-Benchmark.",
     "Ergebnisfunktionen der Konsole: Ergebnisanzeige, Datenschutzfunktionen, bestätigtes Teilen und eine Karte zur Reproduzierbarkeit.",
     "CI/CD: Container-Build für mehrere Plattformen mit Smoke-Tests, Prüfung der Release-Dateien und Veröffentlichung, dazu Browser- und Workflow-Tests.",
     "Betriebshandbuch, Projektdokumentation und Demovideo."
@@ -72,7 +78,7 @@ export default {
     { label: "Durchgelassene verbotene Anfragen" },
     { label: "Latenz (Median)", value: "7,2 s" }
   ],
-  overview: "Entstanden mit dem Team Epsilon Dev beim SIB/SPHN Neural Wave Hackathon 2026. Mit SIB Doc stellen Forschende Fragen an die klinischen Wissensgraphen des Swiss Personalized Health Network in Alltagssprache. Zwei Open-Source-LLM-Agenten übersetzen und klassifizieren jede Anfrage, ein deterministischer Judge repariert und prüft das erzeugte SPARQL, und ein Datenschutz-Guard entscheidet, ob die Abfrage freigegeben wird. Eine eigene Konsole kann zulässige Abfragen auf einer Entwicklungsdatenbank ausführen und freigegebene Aggregate anzeigen.",
+  overview: "Entstanden mit dem Team Epsilon Dev für die SIB/SPHN-Challenge bei der zweiten Ausgabe des Neural Wave Hackathon im Oktober 2026 in Lugano. Mit SIB Doc stellen Forschende Fragen an die klinischen Wissensgraphen des Swiss Personalized Health Network in Alltagssprache. Zwei Open-Source-LLM-Agenten übersetzen und klassifizieren jede Anfrage, ein deterministischer Judge repariert und prüft das erzeugte SPARQL, und ein Datenschutz-Guard entscheidet, ob die Abfrage freigegeben wird. Eine eigene Konsole kann zulässige Abfragen auf einer Entwicklungsdatenbank ausführen und freigegebene Aggregate anzeigen.",
   keyModules: [
     { name: "Compliance-Guard", desc: "Prüft SPARQL-Algebra und Intent-Flags gegen fünf Datenschutzregeln; eine Ablehnung nennt den Grund." },
     { name: "Deterministischer Judge", desc: "Repariert und prüft erzeugte Abfragen und gibt konkrete Fehler in einen begrenzten zweiten Versuch." },

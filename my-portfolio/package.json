@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "count:lines": "node scripts/count-lines.mjs",
     "check:links": "node scripts/check-links.mjs",
     "preview": "astro preview",
     "astro": "astro"

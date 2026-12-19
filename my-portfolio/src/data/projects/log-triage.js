@@ -1,20 +1,25 @@
 export default {
   id: "log-triage",
   card: {
-    categories: ["llm", "ml"],
+    categories: ["ml"],
     visual: "chunks",
     tone: "blue",
-    note: { en: "no claim without a log line to back it up", de: "keine Behauptung ohne passende Logzeile" },
+    note: { en: "very fast, not yet good at finding problems", de: "sehr schnell, aber findet noch zu wenig" },
     kicker: { en: "RECENT · OBSERVABILITY (2026)", de: "AKTUELL · OBSERVABILITY (2026)" },
     summary: {
-      en: "Streaming anomaly detection with trace-aware logs and citation guardrails: 5,781.4 lines/s, 0% citation hallucination rate, and 93.1% lower feature-scoring memory.",
-      de: "Streaming-Anomalieerkennung mit Trace-aware Logs und Zitations-Guardrails: 5.781,4 Zeilen/s, 0 % Zitations-Halluzinationsrate und 93,1 % weniger Speicher beim Feature-Scoring."
+      en: "Streaming anomaly detection for system logs: 5,781.4 lines/s and 93.1% less memory for scoring. The detector itself is weak: it found 1 of 304 labelled anomalies.",
+      de: "Anomalieerkennung im Datenstrom für Systemlogs: 5.781,4 Zeilen/s und 93,1 % weniger Speicher bei der Bewertung. Der Detektor selbst ist schwach: Er fand 1 von 304 markierten Anomalien."
     },
     chips: ["Python · FastAPI", "OpenTelemetry", "Drain3"]
   },
   title: "Log Triage Assistant",
-  subtitle: "Streaming Anomaly Detection & Trustworthy AI (2026)",
-  tagline: "Research-grade log analysis pipeline that streams large files, correlates anomalies with trace context, and verifies every AI citation against source lines.",
+  subtitle: "Streaming Anomaly Detection for System Logs (2026)",
+  tagline: "A log analysis pipeline that streams large files, links anomalies to their trace context, and has a citation check ready for AI explanations. No AI model is connected yet.",
+  brief: {
+    problem: "Log files can be too large to load at once, and an explanation only helps if the lines it points to really exist.",
+    did: "I built a pipeline that reads logs in chunks, flags anomalies, and can check every cited line against the source.",
+    found: "It handled 5,781 lines per second and used 93.1% less memory for scoring. The detector itself is weak: it found 1 of 304 labelled anomalies, and those labels turned out to be unofficial. The citation check hasn’t been tested on AI text yet."
+  },
   githubUrl: "https://github.com/adriennie/log-triage",
   tags: ["Python", "FastAPI", "Drain3", "OpenTelemetry", "SQLite"],
   artifacts: {
@@ -22,7 +27,7 @@ export default {
     items: [
       "Streaming CLI and NDJSON API",
       "Benchmark reports in Markdown, JSON, and SVG",
-      "Citation verification safety audit"
+      "Citation check, ready for AI explanations"
     ],
     links: [
       { label: "Repository README", url: "https://github.com/adriennie/log-triage/blob/main/README.md" },
@@ -35,13 +40,13 @@ export default {
 ├── Window: Bounded log buffers grouped into analysis blocks
 ├── Score: Batched anomaly scoring with bounded feature matrices
 ├── Retrieve: SQLite-backed vector cache for recurring templates
-└── Guardrail: Citation verification with W3C trace correlation`,
+└── Check: Cited line numbers must exist in the window; no AI model writes them yet`,
   stats: [
     { label: "Throughput", value: "5,781.4 lines/s" },
-    { label: "Citation hallucination rate", value: "0.00%" },
+    { label: "Labelled anomalies found", value: "1 of 304" },
     { label: "Memory reduction", value: "93.1%" }
   ],
-  overview: "Built a streaming log triage system for distributed services. It combines Drain3 parsing, bounded-window anomaly scoring, persistent SQLite vector caching, FastAPI streaming endpoints, and OpenTelemetry trace propagation. The system treats citations as a safety boundary: every cited line is checked against the active log window before an explanation is accepted.",
+  overview: "Built a streaming log triage system for distributed services. It combines Drain3 parsing, bounded-window anomaly scoring, persistent SQLite vector caching, FastAPI streaming endpoints, and OpenTelemetry trace propagation. It also has a citation check for AI explanations: every cited line must exist in the active log window. No AI model is connected yet, so a fixed sentence stands in for the explanation.",
   readmeSections: [
     {
       title: "Live streaming results",
@@ -53,7 +58,7 @@ export default {
     },
     {
       title: "Empirical benchmark results",
-      intro: "The evaluation suite compares anomaly classification, parsing quality, resource use, and citation safety against the Loghub HDFS benchmark.",
+      intro: "The evaluation suite compares anomaly classification, parsing quality, and resource use on the Loghub HDFS_2k sample. The anomaly labels are unofficial.",
       table: {
         headers: ["Category", "Metric", "Result", "Interpretation"],
         rows: [
@@ -62,7 +67,7 @@ export default {
           ["Parsing", "Template accuracy", "71.43%", "17 Drain3 clusters discovered"],
           ["Scalability", "Throughput / latency", "5,781.4 lines/s / 345.93 ms", "Measured on the checked-in evaluation run"],
           ["Resources", "Peak memory", "4.04 MB", "20.22 MB per 10k lines"],
-          ["Trustworthy AI", "Hallucination rate", "0.00%", "24/24 citations verified; confidence 1.0000"]
+          ["Citation check", "Cited lines that exist", "24/24", "The code cites lines it has just read, so this can’t fail until an AI model is connected"]
         ]
       }
     },
@@ -72,12 +77,14 @@ export default {
         "Generator-based parsing and bounded feature batches keep memory tied to the active chunk rather than the complete log.",
         "Drain3 state persistence and a SHA-256 keyed SQLite vector cache reduce repeated parsing and embedding work.",
         "W3C TraceContext propagation connects API requests, structured JSON logs, and pipeline stages through trace IDs.",
-        "Citation guardrails reject explanations when generated line references do not exist in the active source window."
+        "The citation check rejects an explanation when a line it cites is not in the active window. It is built for AI explanations, which are not connected yet."
       ]
     },
     {
       title: "Evaluation limits",
       bullets: [
+        "The anomaly labels are not the official Loghub ones. One text rule reproduces all 1,994 of them, so the scores show agreement with that rule, not how well the detector finds real faults.",
+        "No AI model writes the explanations yet. The code fills in a fixed sentence and cites a line it has just read, so the 24/24 citation result says nothing about AI hallucination.",
         "The reported F1 score of 0.0061 and recall of 0.0033 show that anomaly classification is an active research result, not a production-ready detector.",
         "The benchmark is based on the checked-in HDFS_2k dataset and should be rerun across additional services and log distributions.",
         "The 93.1% memory reduction compares batched feature scoring with the project baseline; it is not a guarantee for every deployment."
@@ -86,8 +93,8 @@ export default {
   ],
   keyModules: [
     { name: "Streaming Pipeline", desc: "Processes multi-gigabyte logs chunk by chunk with Drain3 template persistence and bounded memory." },
-    { name: "Citation Safety", desc: "Verifies every cited source line and emits a structured guardrail payload before returning an explanation." },
+    { name: "Citation Check", desc: "Compares every cited line number with the log window and rejects ones that don’t exist. Waiting for an AI model to check." },
     { name: "Observability", desc: "Propagates W3C trace context through FastAPI middleware and structured pipeline logs." },
-    { name: "Evaluation Suite", desc: "Exports classification, parsing, latency, throughput, memory, and citation-safety metrics." }
+    { name: "Evaluation Suite", desc: "Exports classification, parsing, latency, throughput, memory, and citation-check metrics." }
   ]
 };

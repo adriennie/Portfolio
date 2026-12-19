@@ -1,0 +1,28 @@
+---
+// A project's `architecture` text as one diagram: a heading line, then "├── Step: detail" lines.
+const { architecture } = Astro.props;
+const [heading, ...lines] = architecture.split('\n').filter((line) => line.trim());
+const steps = lines.map((line) => {
+	const text = line.replace(/^[├└]──\s*/, '').trim();
+	const colon = text.indexOf(':');
+	return { label: text.slice(0, colon).trim(), detail: text.slice(colon + 1).trim() };
+});
+const title = heading.replace(/:$/, '');
+---
+
+<figure>
+	<figcaption class="mb-5 text-sm font-medium text-muted">{title}</figcaption>
+	<ol class="grid lg:auto-cols-fr lg:grid-flow-col lg:gap-5">
+		{steps.map((step, index) => (
+			<li class="group relative grid grid-cols-[2.5rem_1fr] gap-x-4 pb-7 last:pb-0 lg:block lg:pb-0">
+				{/* The line to the next step: down on phones, across on larger screens. */}
+				<span aria-hidden="true" class="absolute bottom-0 left-5 top-10 w-px bg-accent-500/60 group-last:hidden lg:-right-5 lg:bottom-auto lg:left-10 lg:top-5 lg:h-px lg:w-auto"></span>
+				<span aria-hidden="true" class="relative grid h-10 w-10 place-items-center rounded-full bg-accent-600 text-sm font-bold text-white">{index + 1}</span>
+				<div class="lg:mt-4">
+					<h3 class="font-display text-xl font-semibold tracking-[-0.01em] text-ink">{step.label}</h3>
+					<p class="mt-1.5 text-sm leading-relaxed text-soft [overflow-wrap:anywhere]">{step.detail}</p>
+				</div>
+			</li>
+		))}
+	</ol>
+</figure>

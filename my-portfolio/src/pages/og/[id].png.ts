@@ -7,7 +7,7 @@ import { projects } from '../../data/projects/index.js';
 import { localiseProject } from '../../data/projects/localise.js';
 import { getPosts } from '../../lib/posts.js';
 
-// Builds one 1200×630 share image per project and post in each language, plus "home".
+// Builds one 1200×630 share image per project and post in each language, plus "home" and "All projects".
 const require = createRequire(import.meta.url);
 const font = (pkg: string, file: string) => readFile(require.resolve(`${pkg}/files/${file}`));
 
@@ -24,9 +24,14 @@ const home = {
 };
 
 const languages = ['en', 'de'] as const;
+const allProjects = {
+  en: { subtitle: 'Adrika Pradhan', title: 'All projects', tagline: 'LLM systems, applied machine learning, and group products, each with its results and limits.', stats: [] },
+  de: { subtitle: 'Adrika Pradhan', title: 'Alle Projekte', tagline: 'LLM-Systeme, angewandtes maschinelles Lernen und Gruppenprodukte, jeweils mit Ergebnissen und Grenzen.', stats: [] },
+};
 
 export const getStaticPaths: GetStaticPaths = async () => [
   { params: { id: 'home' }, props: { entry: home } },
+  ...languages.map((language) => ({ params: { id: `projects-${language}` }, props: { entry: allProjects[language] } })),
   ...projects.map((project) => ({ params: { id: project.id }, props: { entry: project } })),
   ...projects.map((project) => ({ params: { id: `de-${project.id}` }, props: { entry: localiseProject(project, 'de') } })),
   ...(await getPosts()).flatMap((post) => languages.map((language) => ({

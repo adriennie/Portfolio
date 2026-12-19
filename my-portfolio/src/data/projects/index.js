@@ -19,3 +19,13 @@ export const projects = [
   swasthya,
   astronomicalImageProcessing,
 ];
+
+// The few projects shown on the home page. The "All projects" page shows every one.
+export const featuredProjects = [sibDoc, sentinel, logTriage, vllmPagedattentionBenchmark];
+
+// The filters on the "All projects" page. A project lists its own in card.categories.
+export const categories = [
+  { id: 'llm', en: 'LLM systems', de: 'LLM-Systeme' },
+  { id: 'ml', en: 'Applied ML', de: 'Angewandtes ML' },
+  { id: 'products', en: 'Products', de: 'Produkte' },
+];

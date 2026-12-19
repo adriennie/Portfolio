@@ -1,54 +1,51 @@
 ---
 title: "Why my denoiser turned everything black"
-summary: "My network learned to delete the stars along with the noise, and the score still went up."
+summary: "I wrote a paper about a network that cleans up telescope images. Then I looked at the images."
 note: "the score said it was fine"
 date: 2026-12-14
 project: astronomical-image-processing
-tone: violet
 ---
 
-I trained a small network to remove noise from telescope images. It returned a black rectangle. Every time, for every image.
+For a university project, I trained a small network to remove noise from telescope images. I wrote a paper about it, with good-looking scores. Later I went back to the notebook and looked at what the network had actually produced.
 
-The odd part is that the score said it was working.
+It was a black rectangle. The same one for every image.
 
-## Black is a good guess
+![Three telescope images in five columns: noisy, non-local means, my network, the second network, and clean. My network’s column is completely black.](/Portfolio/projects/astronomical-image-processing/denoising-samples.jpg)
 
-Telescope images are mostly dark sky. In the dataset I used, 58% of the pixel values are close to black. I trained the network to keep its mean squared error small, so it was judged on the average distance between its output and the clean image.
+*“CAE” is my network. “Clean” is what it should have produced. “Res-U-Net-16” is the one I trained later.*
 
-If most of the picture is black, "black" is already close. Getting the stars right takes real work and improves that average only a little. So the network found the easy answer and stayed there. The validation loss stopped moving almost at once and stayed flat for the rest of the training.
+## Why black?
 
-## The score that fell for it
+Because black was nearly right. Telescope images are mostly dark sky: in my dataset, 58% of the pixels are close to black. I trained the network to keep its average error small, and an all-black image already has a small average error. Finding the stars is much harder and barely improves that number.
 
-The usual score for this task, PSNR, is calculated from that same error. Here it is for 852 test images:
+So the network took the easy way out, and stopped learning almost at once.
+
+## Why didn't the score catch it?
+
+I ran everything again on 852 test images, this time with every number calculated by the code. (In the first version, I had typed some in by hand. That is its own lesson.)
 
 | Method | PSNR (dB) | SSIM |
 | --- | --- | --- |
 | Noisy image, untouched | 16.62 | 0.108 |
 | **My network, all black** | **21.96** | **0.098** |
-| Median filter | 24.86 | 0.340 |
-| Non-local means | 25.30 | 0.517 |
+| Best simple filter | 25.30 | 0.517 |
 
-By PSNR, a black rectangle beats the noisy photo by more than 5 dB. The photo has the stars in it. The rectangle doesn't.
+Higher is better in both columns. PSNR, the usual score for this task, is built on the same average error, so it falls for the same trick. It rates a black rectangle 5 dB above a photo where you can see the stars.
 
-SSIM compares structure instead, and it puts the black image last. The two simple filters, which need no training at all, beat my network on both scores.
+SSIM compares structure instead, and puts the black image last. And a simple filter that needs no training at all beat my network on both.
 
 ## What fixed it
 
-I ran the experiment again with a different network, a small residual U-Net. Four things changed:
+I trained a different network, a small residual U-Net. The change I like most is that it predicts the noise, not the image, and then subtracts it. If it gets lazy and predicts nothing, you get the noisy photo back, not a black one.
 
-1. **It predicts the noise, not the image.** The prediction is then subtracted from the input. Predicting nothing now returns the noisy photo instead of a black one.
-2. **It has skip connections,** so small details such as stars can bypass the narrow middle of the network.
-3. **It uses batch normalisation,** which steadies the training.
-4. **It sees fresh noise in every batch,** so it can't memorise one noisy copy.
+I also gave it shortcuts for small details such as stars, steadier training (batch normalisation), and fresh noise in every batch.
 
-The new network reached 30.68 dB and an SSIM of 0.710 on the same test images. That is better than the best simple filter on both scores.
+It reached 30.68 dB and an SSIM of 0.710, better than the best filter on both. You can see it in the fourth column above.
 
-I changed all four at once, so I can't tell you which one did it. Testing them separately is next. It is also a single run, with noise I added myself rather than real telescope noise.
+I don't know which of the four changes did it, because I made them all at once. It is also one run, with noise I added myself, not real telescope noise.
 
-## What I do now
+## What I do differently now
 
-- **Look at the pictures first.** The black outputs were in my notebook the whole time.
-- **Score something silly.** A black image and the untouched input belong in every results table. If a model can't beat them, the number means nothing.
-- **Use a second metric that fails differently.** PSNR missed this one. SSIM didn't.
-
-The [project page](/Portfolio/projects/astronomical-image-processing) has the rest of the story, including the parts of my first version that were wrong for other reasons.
+- **I look at the output before the score.** The black images were in my notebook the whole time.
+- **I put a silly answer in the table.** If my model can't clearly beat a black image, its score means nothing.
+- **I use two scores that fail in different ways.** One of them fell for it here. The other didn't.
