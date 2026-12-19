@@ -31,6 +31,6 @@
     "@fontsource/inter": "^5.1.1",
     "@fontsource/jetbrains-mono": "^5.1.1",
     "@resvg/resvg-js": "^2.6.2",
-    "satori": "^0.12.2"
+    "satori": "^0.67.1"
   }
 }
