@@ -61,7 +61,7 @@ export const GET: APIRoute = async ({ props }) => {
     props: {
       style: {
         width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-        padding: '64px 72px', background: '#0D1433', color: '#FFFFFF', fontFamily: 'Inter',
+        boxSizing: 'border-box', padding: '64px 72px', background: '#0D1433', color: '#FFFFFF', fontFamily: 'Inter',
         backgroundImage: 'linear-gradient(180deg, #0D1433 30%, #1E3172)',
       },
       children: [
@@ -97,7 +97,7 @@ export const GET: APIRoute = async ({ props }) => {
                   children: stats.map((stat) => ({
                     type: 'div',
                     props: {
-                      style: { display: 'flex', flexDirection: 'column', gap: 6, padding: '16px 22px', borderRadius: 18, background: '#FFFFFF', maxWidth: 340 },
+                      style: { display: 'flex', flexDirection: 'column', gap: 6, boxSizing: 'border-box', padding: '16px 22px', borderRadius: 18, background: '#FFFFFF', maxWidth: 340 },
                       children: [
                         { type: 'div', props: { style: { fontFamily: 'JetBrains Mono', fontSize: 22, color: '#0A0A0A' }, children: clip(stat.value, 30) } },
                         { type: 'div', props: { style: { fontSize: 16, color: '#475569' }, children: clip(stat.label, 34) } },
