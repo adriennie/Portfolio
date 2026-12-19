@@ -1,0 +1,98 @@
+---
+// The page with every project. The filter buttons show one category at a time.
+import PageHead from '../components/PageHead.astro';
+import LanguageAndTheme from '../components/LanguageAndTheme.astro';
+import { projects, categories } from '../data/projects/index.js';
+import { localiseProject } from '../data/projects/localise.js';
+import { allProjectsHref, homeHref, projectHref } from '../lib/links.js';
+import { linesOfCode } from '../lib/linesOfCode.js';
+import '../styles/global.css';
+
+const { language = 'en' } = Astro.props;
+const t = (english, german) => (language === 'de' ? german : english);
+const links = { en: allProjectsHref('en'), de: allProjectsHref('de') };
+const items = projects.map((project) => localiseProject(project, language));
+const filters = [
+	{ id: 'all', en: 'All', de: 'Alle', count: items.length },
+	...categories.map((category) => ({ ...category, count: items.filter((project) => project.card.categories.includes(category.id)).length })),
+];
+const title = t('All projects', 'Alle Projekte');
+const description = t('Every project by Adrika Pradhan: LLM systems, applied machine learning, and group products, each with its results and limits.', 'Alle Projekte von Adrika Pradhan: LLM-Systeme, angewandtes maschinelles Lernen und Gruppenprodukte, jeweils mit Ergebnissen und Grenzen.');
+---
+
+<html lang={language} data-theme="dark">
+	<head>
+		<PageHead title={title} description={description} image={`projects-${language}`} language={language} links={links} />
+	</head>
+	<body class="min-h-screen overflow-x-hidden font-sans text-ink">
+		<div class="rounded-b-[2.5rem] bg-gradient-to-b from-stage-from to-stage-to text-white sm:rounded-b-[4rem]">
+			<div class="mx-auto w-full max-w-6xl space-y-10 px-4 pb-12 pt-7 sm:px-6 sm:pb-16 sm:pt-10">
+				<nav class="flex items-center justify-between gap-3">
+					<a href={homeHref('projects')} class="inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:underline"><span aria-hidden="true">←</span> {t('Back to my site', 'Zurück zur Startseite')}</a>
+					<div class="flex items-center gap-2"><LanguageAndTheme language={language} otherHref={links[language === 'de' ? 'en' : 'de']} /></div>
+				</nav>
+				<header class="space-y-4">
+					<div class="flex flex-wrap items-end gap-x-6 gap-y-2">
+						<h1 class="font-display text-[clamp(2.4rem,6vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{title}</h1>
+						<p class="-rotate-2 pb-1 font-hand text-2xl font-bold">{t('mistakes included', 'Fehler inklusive')}</p>
+					</div>
+					<p class="max-w-2xl text-base leading-relaxed">{t('Coursework, a hackathon, and things I built because I wanted to know the answer. Open one to see what worked and what didn’t.', 'Studienprojekte, ein Hackathon und Dinge, deren Antwort ich selbst wissen wollte. Jedes Projekt zeigt, was funktioniert hat und was nicht.')}</p>
+				</header>
+			</div>
+		</div>
+
+		<main class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+			<div class="mb-8 flex flex-wrap gap-1" role="group" aria-label={t('Filter projects', 'Projekte filtern')}>
+				{filters.map((filter) => (
+					<button type="button" data-filter={filter.id} aria-pressed={filter.id === 'all' ? 'true' : 'false'} class="min-h-11 rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-ink aria-pressed:bg-accent-600 aria-pressed:text-white">{filter[language]} {filter.count}</button>
+				))}
+			</div>
+
+			<ul class="grid gap-6 md:grid-cols-2">
+				{items.map((project) => {
+					const { card, stats, video } = project;
+					return (
+						<li data-tone={card.tone} data-categories={card.categories.join(' ')} class="relative flex flex-col gap-4 rounded-3xl border border-line bg-surface p-5 transition-colors focus-within:border-accent-500 hover:border-accent-500 sm:p-7">
+							<div class="rounded-2xl bg-tone p-4 sm:p-5">
+								<p class="mb-3 -rotate-1 font-hand text-xl font-bold leading-tight">{card.note[language]}</p>
+								<p class="text-xl font-bold">{stats[0].value}</p>
+								<p class="mt-1 text-xs text-muted">{stats[0].label}</p>
+							</div>
+							<p class="text-xs font-medium text-link">{card.kicker[language]} · {linesOfCode(project.id, language).label}</p>
+							<h2 class="font-display text-3xl font-semibold leading-[1.06] tracking-[-0.02em]">
+								{/* The link covers the whole card. */}
+								<a href={projectHref(project.id, language)} class="after:absolute after:inset-0 after:rounded-3xl"><span style={`view-transition-name: project-title-${project.id}`}>{card.title || project.title}</span></a>
+							</h2>
+							<p class="text-sm leading-relaxed text-soft">{card.summary[language]}</p>
+							{card.part && <p class="text-sm leading-relaxed text-soft"><strong class="text-ink">{t('My part:', 'Mein Teil:')}</strong> {card.part[language]}</p>}
+							<div class="flex flex-wrap gap-1.5">{card.chips.map((chip) => <span class="rounded-full bg-tint px-2.5 py-1 text-xs text-link">{chip}</span>)}</div>
+							<div class="mt-auto flex min-h-11 flex-wrap items-center gap-4 text-sm font-bold text-link">
+								<span aria-hidden="true">{t('Read about it', 'Zum Projekt')} →</span>
+								{video && <a href={`https://youtu.be/${video.youtubeId}`} target="_blank" rel="noreferrer" class="relative inline-flex min-h-11 items-center rounded-full border border-line px-4 font-medium text-ink transition-colors hover:border-accent-500 hover:text-link">▶ {t('Watch demo', 'Demo')}</a>}
+							</div>
+						</li>
+					);
+				})}
+			</ul>
+		</main>
+
+		<script is:inline>
+			(() => {
+				const buttons = [...document.querySelectorAll('[data-filter]')];
+				const cards = document.querySelectorAll('[data-categories]');
+				const show = (id) => {
+					buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === id)));
+					cards.forEach((card) => { card.style.display = id === 'all' || card.dataset.categories.split(' ').includes(id) ? '' : 'none'; });
+				};
+				buttons.forEach((button) => button.addEventListener('click', () => {
+					const id = button.dataset.filter;
+					show(id);
+					// Kept in the address, so Back from a project returns to the same filter.
+					history.replaceState(history.state, '', id === 'all' ? location.pathname : `?show=${id}`);
+				}));
+				const asked = new URLSearchParams(location.search).get('show');
+				if (buttons.some((button) => button.dataset.filter === asked)) show(asked);
+			})();
+		</script>
+	</body>
+</html>

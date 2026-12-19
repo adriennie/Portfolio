@@ -4,19 +4,24 @@ import { render } from 'astro:content';
 import PageHead from '../components/PageHead.astro';
 import LanguageAndTheme from '../components/LanguageAndTheme.astro';
 import { homeHref, postHref, projectHref } from '../lib/links.js';
-import { readingMinutes } from '../lib/posts.js';
+import { projects } from '../data/projects/index.js';
+import { getPosts, readingMinutes } from '../lib/posts.js';
 import '../styles/global.css';
 
 const { post, language = 'en' } = Astro.props;
 const entry = post[language];
 const { title, summary, note, date, project } = entry.data;
+// The page has the colours of the project it is about.
+const { tone } = projects.find(({ id }) => id === project).card;
+const posts = await getPosts();
+const next = posts[(posts.findIndex(({ slug }) => slug === post.slug) + 1) % posts.length];
 const { Content } = await render(entry);
 const t = (english, german) => (language === 'de' ? german : english);
 const links = { en: postHref(post.slug, 'en'), de: postHref(post.slug, 'de') };
 const dateText = date.toLocaleDateString(language === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<html lang={language} data-theme="dark">
+<html lang={language} data-theme="dark" data-tone={tone}>
 	<head>
 		<PageHead title={title} description={summary} image={`post-${language}-${post.slug}`} language={language} links={links} />
 	</head>
@@ -30,6 +35,7 @@ const dateText = date.toLocaleDateString(language === 'de' ? 'de-DE' : 'en-GB', 
 				<header class="space-y-5">
 					<p class="-rotate-1 font-hand text-3xl font-bold">{note}</p>
 					<h1 class="font-display text-[clamp(2.1rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{title}</h1>
+					<p class="text-lg leading-relaxed sm:text-xl">{summary}</p>
 					<p class="text-sm"><time datetime={date.toISOString().slice(0, 10)}>{dateText}</time> · {readingMinutes(entry)} {t('min read', 'Min. Lesezeit')}</p>
 				</header>
 			</div>
@@ -39,8 +45,14 @@ const dateText = date.toLocaleDateString(language === 'de' ? 'de-DE' : 'en-GB', 
 			<article class="post"><Content /></article>
 			<div class="mt-14 flex flex-wrap gap-3 border-t border-line pt-8">
 				<a href={projectHref(project, language)} class="inline-flex min-h-11 items-center rounded-full bg-accent-600 px-5 text-sm font-bold text-white transition-colors hover:bg-accent-700">{t('See the project', 'Zum Projekt')} →</a>
-				<a href={homeHref('writing')} class="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-sm font-medium text-ink transition-colors hover:border-accent-500 hover:text-link">{t('More writing', 'Weitere Texte')}</a>
+				<a href={homeHref('contact')} class="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-sm font-medium text-ink transition-colors hover:border-accent-500 hover:text-link">{t('Write to me', 'Schreib mir')}</a>
 			</div>
+			{next.slug !== post.slug && (
+				<a href={postHref(next.slug, language)} data-tone={projects.find(({ id }) => id === next.en.data.project).card.tone} class="group mt-8 flex flex-col gap-2 rounded-3xl border border-line bg-tone p-6 transition-colors hover:border-accent-500 sm:p-8">
+					<span class="text-sm font-medium text-link">{t('Read next', 'Als Nächstes lesen')}</span>
+					<span class="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink group-hover:underline">{next[language].data.title} <span aria-hidden="true">→</span></span>
+				</a>
+			)}
 		</main>
 	</body>
 </html>

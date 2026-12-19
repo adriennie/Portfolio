@@ -1,0 +1,73 @@
+{
+	"counted": "2026-12-19",
+	"projects": {
+		"sib-doc": {
+			"total": 24759,
+			"tests": 8571,
+			"languages": {
+				"Python": 19692,
+				"JavaScript": 3484,
+				"HTML": 1009,
+				"CSS": 476,
+				"Shell": 98
+			}
+		},
+		"sentinel": {
+			"total": 13036,
+			"tests": 4353,
+			"languages": {
+				"Rust": 12075,
+				"Python": 843,
+				"Shell": 118
+			}
+		},
+		"log-triage": {
+			"total": 2320,
+			"tests": 528,
+			"languages": {
+				"Python": 2320
+			}
+		},
+		"vllm-pagedattention-benchmark": {
+			"total": 800,
+			"tests": 0,
+			"languages": {
+				"Python": 800
+			}
+		},
+		"vllm-lora-extension": {
+			"total": 511,
+			"tests": 0,
+			"languages": {
+				"Python": 511
+			}
+		},
+		"ecoshare": {
+			"total": 8496,
+			"tests": 900,
+			"languages": {
+				"TypeScript": 3629,
+				"JavaScript": 1879,
+				"Python": 1848,
+				"SQL": 1140
+			}
+		},
+		"swasthya": {
+			"total": 20926,
+			"tests": 0,
+			"languages": {
+				"TypeScript": 17423,
+				"Python": 2224,
+				"SQL": 826,
+				"JavaScript": 453
+			}
+		},
+		"astronomical-image-processing": {
+			"total": 258,
+			"tests": 0,
+			"languages": {
+				"Python": 258
+			}
+		}
+	}
+}

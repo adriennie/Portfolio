@@ -2,6 +2,11 @@ export default {
   title: "LoRA-Ränge im Vergleich",
   subtitle: "Parametersparendes Fine-Tuning · Adapter-Routing (2026)",
   tagline: "Eine kleine PEFT-Studie: Sie vergleicht die LoRA-Ränge 4, 8 und 16 und bedient die gespeicherten Adapter anschließend mit LoraRequest über eine gemeinsame vLLM-Engine.",
+  brief: {
+    problem: "Wer jeder feinabgestimmten Version eines Modells einen eigenen GPU-Prozess gibt, braucht viel Speicher.",
+    did: "Ich habe LoRA-Adapter mit den Rängen 4, 8 und 16 trainiert und alle drei über eine einzige vLLM-Engine bedient.",
+    found: "Eine Engine kann für jede Anfrage den passenden Adapter wählen. Mit nur vier Trainingsbeispielen lässt sich nicht sagen, welcher Rang der beste ist."
+  },
   artifacts: {
     type: "Offene Forschungsartefakte",
     items: ["Gespeicherte Adapter für die Ränge 4, 8 und 16", undefined, undefined, undefined],
@@ -50,7 +55,7 @@ export default {
 ├── Training: Hugging Face TRL/PEFT mit den Rängen 4, 8 und 16 auf Qwen/Qwen2.5-1.5B-Instruct
 ├── Speicherung: Gespeicherte Adapter sowie Protokolle zu Parametern, Zeit, Speicher und Verlust
 └── Serving: vLLM bedient mehrere Adapter in einer Engine über LoraRequest`,
-  stats: [{ label: "Getestete Ränge" }, { label: "Trainierbare Parameter", value: "544.768 bis 2.179.072 (0,0353 % bis 0,1410 %)" }, { label: "Serving-Aufbau", value: "Eine Engine + LoraRequest" }],
+  stats: [{ label: "Adapter auf einer Engine", value: "3" }, { label: "Getestete Ränge", value: "r = 4, 8, 16" }, { label: "Anteil trainierter Gewichte", value: "0,04 % bis 0,14 %" }],
   overview: "Dieses Repository verbindet zwei Experimente: einen Vergleich der Ränge für Anpassungen an q_proj und v_proj von Qwen2.5-1.5B-Instruct und eine Vorführung, wie eine einzige vLLM-Engine mehrere Adapter bedient. Die Auswertung ist bewusst klein: vier Beispiele, ein Lauf je Rang und keine zurückgehaltenen Testdaten.",
   keyModules: [
     { name: "Vergleich der LoRA-Ränge", desc: "Eingefrorenes Basismodell mit kleinen Anpassungen über PEFT und den SFTTrainer." },

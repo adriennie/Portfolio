@@ -4,7 +4,7 @@ export default {
     categories: ["products", "ml"],
     visual: "screenshot",
     title: "Swasthya Pharmacy Network",
-    tone: "pink",
+    tone: "plum",
     note: { en: "our group project for local pharmacies", de: "unser Gruppenprojekt für Apotheken vor Ort" },
     kicker: { en: "B.TECH MAJOR PROJECT 2 · GROUP (2025 – 2026)", de: "B.TECH-HAUPTPROJEKT 2 · GRUPPE (2025 – 2026)" },
     summary: {
@@ -20,9 +20,14 @@ export default {
   title: "Swasthya",
   subtitle: "B.Tech CSE Major Project 2 · Group Project (2025 – 2026)",
   tagline: "Keeps neighbourhood pharmacy shelves stocked: a 7-day demand forecast flags what will run out, suggests how much to reorder, and routes one-tap orders to the pharmacy's distributor.",
+  brief: {
+    problem: "Neighbourhood pharmacies guess what to reorder, so a medicine someone needs today can be out of stock.",
+    did: "In a group, I built the forecasting and anomaly models, the service that runs them, the redesigned screens, and the database migration.",
+    found: "A working prototype that looks 7 days ahead and suggests what to reorder. It uses demo data, so I can’t say how accurate the forecasts would be in a real pharmacy."
+  },
   githubUrl: "https://github.com/adriennie/swasth-app",
   tags: ["Expo SDK 58", "React Native", "TypeScript", "Supabase RLS", "FastAPI", "LightGBM", "Docker"],
-  video: { youtubeId: "3o5NiLXtHKs", title: "Swasthya one-minute product demo", poster: "projects/swasthya/demo-thumbnail.jpg" },
+  video: { youtubeId: "3o5NiLXtHKs", title: "Swasthya one-minute product demo", poster: "projects/swasthya/demo-pharmacy.jpg" },
   gallery: [
     { src: "projects/swasthya/demo-pharmacy.jpg", alt: "Pharmacy dashboard with AI reorder suggestions ranked by urgency", caption: "Pharmacy · forecast-backed reorder suggestions" },
     { src: "projects/swasthya/demo-ordering.jpg", alt: "Catalog with search, category filters, margins and a live cart", caption: "Ordering · 250-product catalog with live cart" },

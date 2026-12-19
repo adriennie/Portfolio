@@ -1,6 +1,11 @@
 export default {
   subtitle: "Sicherheits-Firewall für KI-Coding-Agenten (2026)",
   tagline: "Ein lokales Rust-Kommandozeilenprogramm, das die nächste Aktion eines KI-Coding-Agenten gegen feste Regeln prüft, bevor sie ausgeführt wird.",
+  brief: {
+    problem: "KI-Coding-Agenten können mit deinen Rechten Dateien ändern und Befehle ausführen, und eine manipulierte README oder Webseite kann sie lenken.",
+    did: "Ich habe ein lokales Rust-Programm gebaut, das jede Aktion vor der Ausführung gegen feste Regeln prüft und bei geschützten Dateien einen Menschen fragt.",
+    found: "Feste Regeln können entscheiden, ohne ein zweites LLM, das sich täuschen ließe. Sentinel ist aber eine Schranke, keine Sandbox: Laufende Prozesse kann es nicht einsperren."
+  },
   video: { title: "Sentinel-Demo in 60 Sekunden" },
   artifacts: {
     type: "Open-Source-Veröffentlichung",

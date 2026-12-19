@@ -1,0 +1,28 @@
+---
+import { linesOfCode } from '../lib/linesOfCode.js';
+
+// How much code a project has, and in which languages. `team` is true for group projects.
+const { id, language = 'en', team = false } = Astro.props;
+const t = (english, german) => (language === 'de' ? german : english);
+const code = linesOfCode(id, language);
+const shades = ['bg-accent-600', 'bg-accent-400', 'bg-accent-300', 'bg-accent-800', 'bg-accent-200'];
+---
+
+<section class="mt-3 rounded-2xl bg-tone p-5 sm:mt-4" aria-labelledby="lines-of-code">
+	<h2 id="lines-of-code" class="flex flex-wrap items-baseline gap-x-2">
+		<span class="font-display text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[1.7rem]">{code.total}</span>
+		<span class="text-sm text-soft">{team ? t('lines of code, by the whole team', 'Zeilen Code, vom ganzen Team') : t('lines of code', 'Zeilen Code')}</span>
+	</h2>
+	<div class="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+		{code.languages.map((item, index) => <span class={shades[index]} style={`flex: ${item.share} 0 4px`}></span>)}
+	</div>
+	<ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
+		{code.languages.map((item, index) => (
+			<li class="flex items-center gap-2"><span class={`h-2.5 w-2.5 rounded-full ${shades[index]}`} aria-hidden="true"></span>{item.name} {item.lines}</li>
+		))}
+	</ul>
+	<p class="mt-3 text-sm text-muted">
+		{code.tests && t(`${code.tests} of these lines are tests. `, `${code.tests} dieser Zeilen sind Tests. `)}
+		{t(`Counted from GitHub in ${code.counted}, without blank lines, comments, or data.`, `Gezählt auf GitHub im ${code.counted}, ohne Leerzeilen, Kommentare und Daten.`)}
+	</p>
+</section>

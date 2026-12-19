@@ -3,7 +3,7 @@ export default {
   card: {
     categories: ["llm"],
     visual: "ranks",
-    tone: "green",
+    tone: "teal",
     note: { en: "three adapters, one engine", de: "drei Adapter, eine Engine" },
     kicker: { en: "PEFT & ADAPTER-ROUTING (2026)", de: "PEFT & ADAPTER-ROUTING (2026)" },
     summary: {
@@ -15,6 +15,11 @@ export default {
   title: "LoRA ranks compared",
   subtitle: "Parameter-Efficient Fine-Tuning · Dynamic Adapter Routing (2026)",
   tagline: "A small PEFT study that compares LoRA ranks 4, 8, and 16, then routes the saved adapters through one shared vLLM engine with LoraRequest.",
+  brief: {
+    problem: "Giving every fine-tuned version of a model its own GPU worker costs a lot of memory.",
+    did: "I trained LoRA adapters at ranks 4, 8, and 16, then served all three from one vLLM engine.",
+    found: "One engine can pick the right adapter for each request. With only four training examples, the study can’t say which rank is best."
+  },
   githubUrl: "https://github.com/adriennie/vllm-lora-extension",
   tags: ["vLLM", "PEFT", "LoRA", "PyTorch", "TRL"],
   artifacts: {
@@ -76,11 +81,7 @@ export default {
 ├── Training: Hugging Face TRL/PEFT training across ranks 4, 8, and 16 on Qwen/Qwen2.5-1.5B-Instruct
 ├── Storage: Saved adapter checkpoints and parameter, timing, VRAM, and loss logs
 └── Serving: vLLM multi-adapter inference handling concurrent requests via LoraRequest`,
-  stats: [
-    { label: "Ranks Tested", value: "r = 4, 8, 16" },
-    { label: "Trainable Params", value: "544,768 to 2,179,072 (0.0353% - 0.1410%)" },
-    { label: "Serving Architecture", value: "Single Engine + LoraRequest" }
-  ],
+  stats: [{ label: "Adapters on one engine", value: "3" }, { label: "Ranks tested", value: "r = 4, 8, 16" }, { label: "Share of weights trained", value: "0.04% to 0.14%" }],
   overview: "This repository connects two experiments: a rank ablation for q_proj and v_proj updates on Qwen2.5-1.5B-Instruct, and a multi-adapter serving demonstration using one vLLM engine. The evaluation is intentionally small: four unique examples, one run per rank, and no held-out quality set.",
   keyModules: [
     { name: "LoRA Training Ablation", desc: "Frozen base weights with low-rank updates via PEFT SFTTrainer." },

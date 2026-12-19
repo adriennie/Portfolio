@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { timelineEvents } from '../data/timeline.js';
-import PortfolioTerminal from './PortfolioTerminal.jsx';
 import ProjectShowcase from './ProjectShowcase.jsx';
 import SkillConstellation from './SkillConstellation.jsx';
 import CareerTimeline from './CareerTimeline.jsx';
@@ -11,7 +10,7 @@ import WritingList from './WritingList.jsx';
 import { projects } from '../data/projects/index.js';
 import { localiseProject } from '../data/projects/localise.js';
 import { goatcounterCode } from '../data/site.js';
-import { postHref, projectHref } from '../lib/links.js';
+import { allProjectsHref, postHref, projectHref } from '../lib/links.js';
 
 const BASE_URL = `${import.meta.env.BASE_URL}/`;
 export default function PortfolioGrid({ posts }) {
@@ -43,12 +42,12 @@ export default function PortfolioGrid({ posts }) {
     ? ['LLM-Inferenz', 'LoRA-Serving', 'Vertrauenswürdige KI', 'Wissenschaftliche Bildgebung']
     : ['LLM inference', 'LoRA serving', 'Trustworthy AI', 'Scientific imaging'];
   const sectionLabels = language === 'de'
-    ? { home: 'Start', projects: 'Projekte', writing: 'Texte', terminal: 'Terminal', about: 'Über mich', skills: 'Kenntnisse', certificates: 'Zertifikate', contact: 'Kontakt' }
-    : { home: 'Home', projects: 'Projects', writing: 'Writing', terminal: 'Terminal', about: 'About', skills: 'Skills', certificates: 'Certificates', contact: 'Contact' };
+    ? { home: 'Start', projects: 'Projekte', writing: 'Texte', about: 'Über mich', skills: 'Kenntnisse', certificates: 'Zertifikate', contact: 'Kontakt' }
+    : { home: 'Home', projects: 'Projects', writing: 'Writing', about: 'About', skills: 'Skills', certificates: 'Certificates', contact: 'Contact' };
   const bottomNavItems = [
     { id: 'home', icon: '⌂' },
     { id: 'projects', icon: '◆' },
-    { id: 'terminal', icon: '>_' },
+    { id: 'writing', icon: '✎' },
     { id: 'about', icon: '◎' },
   ];
   const commandItems = [
@@ -57,15 +56,13 @@ export default function PortfolioGrid({ posts }) {
     { label: t('Skills', 'Kenntnisse'), keywords: 'skills tools technology', href: '#skills' },
     { label: t('Certificates & achievements', 'Zertifikate & Auszeichnungen'), keywords: 'certificates awards', href: '#certificates' },
     { label: t('Projects', 'Projekte'), keywords: 'work portfolio', href: '#projects' },
+    { label: t('All projects', 'Alle Projekte'), keywords: 'all work portfolio projects list', href: allProjectsHref(language) },
     ...projects.map((project) => ({
       label: localiseProject(project, language).title,
       keywords: `${project.id} ${project.subtitle} ${project.tags.join(' ')}`.toLowerCase(),
       href: projectHref(project.id, language),
     })),
     ...posts.map((post) => ({ label: post[language].title, keywords: 'writing blog post text', href: postHref(post.slug, language) })),
-    { label: t('Research console', 'Forschungskonsole'), keywords: 'terminal research console', href: '#terminal' },
-    { label: t('Terminal: replay log-triage stream', 'Konsole: Log-Triage-Stream abspielen'), keywords: 'run triage terminal replay demo logs', action: 'terminal', command: 'run triage', href: '#terminal' },
-    { label: t('Terminal: vLLM benchmark at batch 32', 'Konsole: vLLM-Benchmark bei Batch 32'), keywords: 'bench benchmark terminal vllm throughput', action: 'terminal', command: 'bench --batch 32', href: '#terminal' },
     { label: t('Contact', 'Kontakt'), keywords: 'email reach out', href: '#contact' },
     { label: t('View résumé', 'Lebenslauf ansehen'), keywords: 'cv resume pdf', action: 'resume' },
   ];
@@ -188,11 +185,6 @@ export default function PortfolioGrid({ posts }) {
       setIsResumeOpen(true);
       return;
     }
-    if (item.action === 'terminal') {
-      navigateToSection(null, 'terminal');
-      window.setTimeout(() => window.dispatchEvent(new CustomEvent('portfolio-terminal-run', { detail: item.command })), reducedMotion ? 0 : 450);
-      return;
-    }
     if (item.href.startsWith('#')) {
       navigateToSection(null, item.href.slice(1));
       return;
@@ -202,7 +194,7 @@ export default function PortfolioGrid({ posts }) {
   };
 
   useEffect(() => {
-    const sections = document.querySelectorAll('#home, #projects, #writing, #terminal, #about, #skills, #certificates, #contact');
+    const sections = document.querySelectorAll('#home, #projects, #writing, #about, #skills, #certificates, #contact');
     const observer = new IntersectionObserver((entries) => {
       const visibleSection = entries.find((entry) => entry.isIntersecting);
       if (visibleSection) setActiveNav(visibleSection.target.id);
@@ -572,7 +564,7 @@ export default function PortfolioGrid({ posts }) {
         {/* SECTION: SELECTED WORK */}
         <section id="projects" className="space-y-10 pt-12 scroll-mt-28">
           <SectionHeading
-            title={t('Things I’ve made', 'Was ich gemacht habe')}
+            title={t('Selected projects', 'Ausgewählte Projekte')}
             note={t('mistakes included', 'Fehler inklusive')}
             intro={t('Coursework, a hackathon, and things I built because I wanted to know the answer. Open one to see what worked and what didn’t.', 'Studienprojekte, ein Hackathon und Dinge, deren Antwort ich selbst wissen wollte. Jedes Projekt zeigt, was funktioniert hat und was nicht.')}
           />
@@ -583,26 +575,9 @@ export default function PortfolioGrid({ posts }) {
         <section id="writing" className="space-y-10 pt-12 scroll-mt-28">
           <SectionHeading
             title={t('Things I wrote down', 'Was ich aufgeschrieben habe')}
-            note={t('short ones', 'kurz gehalten')}
+            note={t('mostly about being wrong', 'meistens über Irrtümer')}
           />
           <WritingList posts={posts} language={language} />
-        </section>
-
-        {/* SECTION: PORTFOLIO TERMINAL */}
-        <section id="terminal" className="space-y-10 pt-12 scroll-mt-28">
-          <SectionHeading
-            title={t('Poke around', 'Probier es aus')}
-            note={t('it’s a real terminal, sort of', 'fast ein echtes Terminal')}
-            intro={t('Type a command or tap one of the suggestions to replay my log-triage run, compare inference speeds, or look at the LoRA ranks.', 'Tippe einen Befehl oder wähle einen Vorschlag: Log-Triage-Lauf abspielen, Inferenzgeschwindigkeit vergleichen oder LoRA-Ränge ansehen.')}
-          />
-          <div className="max-w-4xl">
-            <PortfolioTerminal
-              language={language}
-              onOpenResume={() => setIsResumeOpen(true)}
-              onNavigate={(section) => navigateToSection(null, section)}
-              onLanguageChange={(lang) => setLanguage(lang)}
-            />
-          </div>
         </section>
 
         {/* SECTION: ABOUT ME */}
@@ -627,7 +602,7 @@ export default function PortfolioGrid({ posts }) {
               <p>{t('I also spent a summer building RAG prototypes with Gemini and Vertex AI, as an intern with NASSCOM FutureSkills.', 'Außerdem habe ich einen Sommer lang im Praktikum bei NASSCOM FutureSkills RAG-Prototypen mit Gemini und Vertex AI gebaut.')}</p>
             </div>
 
-            <dl className="h-fit rotate-1 space-y-4 bg-tone-amber p-6 text-base text-ink shadow-[0_10px_28px_rgba(14,28,64,0.12)]">
+            <dl className="h-fit rotate-1 space-y-4 bg-note p-6 text-base text-ink shadow-[0_10px_28px_rgba(14,28,64,0.12)]">
               {[
                 [t('I speak', 'Ich spreche'), t('English (B2), and a little German (A1)', 'Englisch (B2) und ein wenig Deutsch (A1)')],
                 [t('My B.Tech', 'Mein B.Tech'), t('7.91 out of 10', '7,91 von 10')],

@@ -1,6 +1,11 @@
 export default {
   subtitle: "B.Tech CSE Hauptprojekt 2 · Gruppenprojekt (2025 – 2026)",
   tagline: "Hält die Regale von Apotheken in der Nachbarschaft gefüllt: Eine 7-Tage-Prognose zeigt, was ausgehen wird, schlägt Bestellmengen vor und schickt Bestellungen mit einem Tipp an den zuständigen Großhandel.",
+  brief: {
+    problem: "Apotheken in der Nachbarschaft schätzen ihre Nachbestellungen. So kann ein Medikament fehlen, das heute jemand braucht.",
+    did: "In der Gruppe habe ich die Modelle für Prognose und Anomalien, den Dienst dafür, die neu gestalteten Ansichten und die Datenbankmigration gebaut.",
+    found: "Ein funktionierender Prototyp, der 7 Tage vorausschaut und Nachbestellungen vorschlägt. Er nutzt Demodaten; wie genau die Prognosen in einer echten Apotheke wären, ist offen."
+  },
   video: { title: "Swasthya-Produktdemo in einer Minute" },
   gallery: [
     { alt: "Apotheken-Dashboard mit KI-Bestellvorschlägen nach Dringlichkeit", caption: "Apotheke · Bestellvorschläge auf Basis der Prognose" },

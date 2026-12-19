@@ -11,7 +11,6 @@ const posts = defineCollection({
 		note: z.string(), // Handwritten line on the card
 		date: z.coerce.date(),
 		project: z.string(), // Id of the project the post is about
-		tone: z.enum(['blue', 'pink', 'violet', 'amber', 'green']),
 	}),
 });
 

@@ -1,54 +1,51 @@
 ---
 title: "Warum mein Entrauscher alles schwarz machte"
-summary: "Mein Netz lernte, mit dem Rauschen auch die Sterne zu löschen, und der Messwert stieg trotzdem."
+summary: "Ich habe eine Arbeit über ein Netz geschrieben, das Teleskopbilder säubert. Dann habe ich mir die Bilder angesehen."
 note: "laut Messwert alles bestens"
 date: 2026-12-14
 project: astronomical-image-processing
-tone: violet
 ---
 
-Ich habe ein kleines Netz trainiert, das Rauschen aus Teleskopbildern entfernen sollte. Zurück kam ein schwarzes Rechteck. Jedes Mal, für jedes Bild.
+Für ein Uniprojekt habe ich ein kleines Netz trainiert, das Rauschen aus Teleskopbildern entfernen sollte. Ich habe eine Arbeit darüber geschrieben, mit guten Werten. Später habe ich das Notebook wieder geöffnet und mir angesehen, was das Netz wirklich ausgegeben hatte.
 
-Das Seltsame daran: Laut Messwert funktionierte es.
+Ein schwarzes Rechteck. Bei jedem Bild dasselbe.
 
-## Schwarz ist gut geraten
+![Drei Teleskopbilder in fünf Spalten: verrauscht, Non-Local Means, mein Netz, das zweite Netz und sauber. Die Spalte meines Netzes ist komplett schwarz.](/Portfolio/projects/astronomical-image-processing/denoising-samples.jpg)
 
-Teleskopbilder zeigen vor allem dunklen Himmel. In meinem Datensatz sind 58 % der Pixelwerte fast schwarz. Trainiert habe ich mit dem mittleren quadratischen Fehler, also mit dem durchschnittlichen Abstand zwischen der Ausgabe und dem sauberen Bild.
+*„CAE“ ist mein Netz. „Clean“ ist das Ziel. „Res-U-Net-16“ habe ich später trainiert.*
 
-Wenn das Bild überwiegend schwarz ist, liegt „schwarz“ schon nah dran. Die Sterne richtig zu treffen ist viel Arbeit und verbessert den Durchschnitt nur wenig. Also fand das Netz die bequeme Antwort und blieb dabei. Der Validierungsverlust bewegte sich fast sofort nicht mehr und blieb bis zum Ende des Trainings gleich.
+## Warum schwarz?
 
-## Der Messwert, der darauf hereinfiel
+Weil Schwarz fast richtig war. Teleskopbilder zeigen vor allem dunklen Himmel: In meinem Datensatz sind 58 % der Pixel fast schwarz. Das Netz sollte seinen durchschnittlichen Fehler klein halten, und der ist bei einem ganz schwarzen Bild schon klein. Die Sterne zu finden ist viel schwerer und verbessert diese Zahl kaum.
 
-PSNR, der übliche Messwert für diese Aufgabe, wird aus genau diesem Fehler berechnet. So sieht er für 852 Testbilder aus:
+Also nahm das Netz den bequemen Weg und lernte fast sofort nichts mehr dazu.
+
+## Warum fiel das beim Messwert nicht auf?
+
+Ich habe alles noch einmal mit 852 Testbildern laufen lassen, und diesmal hat der Code jede Zahl berechnet. (In der ersten Version hatte ich einige von Hand eingetippt. Auch daraus habe ich gelernt.)
 
 | Methode | PSNR (dB) | SSIM |
 | --- | --- | --- |
 | Verrauschtes Bild, unverändert | 16,62 | 0,108 |
 | **Mein Netz, ganz schwarz** | **21,96** | **0,098** |
-| Medianfilter | 24,86 | 0,340 |
-| Non-Local Means | 25,30 | 0,517 |
+| Bester einfacher Filter | 25,30 | 0,517 |
 
-Nach PSNR schlägt ein schwarzes Rechteck das verrauschte Foto um mehr als 5 dB. Auf dem Foto sind die Sterne zu sehen. Auf dem Rechteck nicht.
+In beiden Spalten ist mehr besser. PSNR, der übliche Messwert für diese Aufgabe, beruht auf demselben durchschnittlichen Fehler und fällt deshalb auf denselben Trick herein. Ein schwarzes Rechteck liegt damit 5 dB vor einem Foto, auf dem die Sterne zu sehen sind.
 
-SSIM vergleicht stattdessen Strukturen und setzt das schwarze Bild auf den letzten Platz. Die beiden einfachen Filter, die gar kein Training brauchen, sind bei beiden Werten besser als mein Netz.
+SSIM vergleicht stattdessen Strukturen und setzt das schwarze Bild auf den letzten Platz. Und ein einfacher Filter, der gar kein Training braucht, war bei beiden Werten besser als mein Netz.
 
 ## Was geholfen hat
 
-Ich habe das Experiment mit einem anderen Netz wiederholt, einem kleinen Residual-U-Net. Vier Dinge sind anders:
+Ich habe ein anderes Netz trainiert, ein kleines Residual-U-Net. Am besten gefällt mir diese Änderung: Es sagt das Rauschen voraus, nicht das Bild, und zieht es dann ab. Macht es sich bequem und sagt nichts voraus, kommt das verrauschte Foto zurück und kein schwarzes.
 
-1. **Es sagt das Rauschen voraus, nicht das Bild.** Die Vorhersage wird dann von der Eingabe abgezogen. Wer nichts vorhersagt, bekommt jetzt das verrauschte Foto zurück statt eines schwarzen.
-2. **Es hat Skip-Verbindungen.** Kleine Details wie Sterne können so die enge Mitte des Netzes umgehen.
-3. **Es nutzt Batch-Normalisierung,** die das Training stabiler macht.
-4. **Es sieht in jedem Batch neues Rauschen** und kann deshalb keine einzelne verrauschte Kopie auswendig lernen.
+Dazu kamen Abkürzungen für kleine Details wie Sterne, ein stabileres Training (Batch-Normalisierung) und neues Rauschen in jedem Batch.
 
-Das neue Netz erreichte auf denselben Testbildern 30,68 dB und einen SSIM von 0,710. Damit liegt es bei beiden Werten vor dem besten einfachen Filter.
+Das neue Netz erreichte 30,68 dB und einen SSIM von 0,710, bei beiden Werten mehr als der beste Filter. Oben ist es in der vierten Spalte zu sehen.
 
-Ich habe alle vier Dinge auf einmal geändert und kann deshalb nicht sagen, welches davon entscheidend war. Als Nächstes teste ich sie einzeln. Außerdem ist es ein einziger Lauf, mit selbst hinzugefügtem statt echtem Teleskoprauschen.
+Welche der vier Änderungen entscheidend war, weiß ich nicht, denn ich habe alle auf einmal gemacht. Außerdem ist es ein einziger Lauf, mit selbst hinzugefügtem statt echtem Teleskoprauschen.
 
 ## Was ich jetzt anders mache
 
-- **Zuerst die Bilder ansehen.** Die schwarzen Ausgaben standen die ganze Zeit in meinem Notebook.
-- **Etwas Albernes mitmessen.** Ein schwarzes Bild und die unveränderte Eingabe gehören in jede Ergebnistabelle. Ist ein Modell nicht besser, sagt die Zahl nichts aus.
-- **Einen zweiten Messwert nehmen, der anders versagt.** PSNR hat das hier übersehen, SSIM nicht.
-
-Auf der [Projektseite](/Portfolio/de/projects/astronomical-image-processing) steht der Rest der Geschichte, auch die Teile meiner ersten Version, die aus anderen Gründen falsch waren.
+- **Ich sehe mir erst die Ausgabe an, dann den Messwert.** Die schwarzen Bilder standen die ganze Zeit in meinem Notebook.
+- **Ich nehme eine alberne Antwort in die Tabelle auf.** Ist mein Modell nicht klar besser als ein schwarzes Bild, sagt sein Wert nichts aus.
+- **Ich nutze zwei Messwerte, die verschieden versagen.** Einer fiel hier darauf herein, der andere nicht.

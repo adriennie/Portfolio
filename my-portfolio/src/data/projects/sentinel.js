@@ -17,6 +17,11 @@ export default {
   title: "Sentinel",
   subtitle: "Pre-Action Security Firewall for AI Coding Agents (2026)",
   tagline: "A local-first Rust CLI that checks what an AI coding agent is about to do against a deterministic policy, before it happens.",
+  brief: {
+    problem: "AI coding agents can edit files and run commands with your privileges, and a poisoned README or web page can steer them.",
+    did: "I built a local Rust tool that checks each action against a written policy before it runs, and asks a human when a protected file is involved.",
+    found: "Fixed rules can make the decision, with no second LLM to fool. But Sentinel is a gate, not a sandbox: it can’t contain a process that is already running."
+  },
   githubUrl: "https://github.com/adriennie/Sentinel-cli",
   tags: ["Rust", "Claude Code", "OSV", "CISA KEV / EPSS", "SARIF 2.1.0", "GitHub Actions"],
   artifacts: {

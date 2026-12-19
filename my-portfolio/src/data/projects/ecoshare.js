@@ -19,9 +19,20 @@ export default {
   title: "EcoShare",
   subtitle: "B.Tech CSE Major Project 1 · Group Project (2025 – 2026)",
   tagline: "A neighbourhood sharing app for food and household items: list from a photo with AI, find what's nearby, and hand it over safely for free or for community credits.",
+  brief: {
+    problem: "Good food and household items get thrown away while a neighbour a few streets away could have used them.",
+    did: "In a group, I built screens for the first version. In the 2026 rebuild I made the API, the database rules, the AI service, and the new app screens.",
+    found: "A working prototype: a photo becomes a draft listing, and a one-time code confirms the handover. It runs on demo data, not with a real community yet."
+  },
   githubUrl: "https://github.com/adriennie/EcoShare-App",
+  gallery: [
+    { src: "projects/ecoshare/demo-feed.jpg", alt: "Explore screen with a grid of nearby items and the reason one is shown", caption: "Explore · what neighbours are giving away" },
+    { src: "projects/ecoshare/demo-chat.jpg", alt: "Chat about a winter jacket with one message held for review", caption: "Chat · messages are screened before delivery" },
+    { src: "projects/ecoshare/demo-handover.jpg", alt: "Handover screen with a six-digit pickup code and a completed exchange", caption: "Handover · a one-time code confirms it" },
+    { src: "projects/ecoshare/demo-impact.jpg", alt: "Impact screen with the CO₂ avoided, a growing tree, and badges", caption: "Impact · CO₂ avoided and badges" }
+  ],
   tags: ["Expo SDK 58", "TypeScript", "Express 5", "Supabase", "pgvector", "FastAPI", "Hugging Face"],
-  video: { youtubeId: "TNaDs7s6ITM", title: "EcoShare one-minute demo", poster: "projects/ecoshare/demo-thumbnail.jpg" },
+  video: { youtubeId: "TNaDs7s6ITM", title: "EcoShare one-minute demo", poster: "projects/ecoshare/demo-listing.jpg" },
   artifacts: {
     type: "Repository Highlights",
     items: [
@@ -104,7 +115,7 @@ export default {
     capabilities: ["AI listings", "pgvector feed", "Realtime chat", "Credit ledger", "Moderation"]
   },
   stats: [
-    { label: "Project", value: "Major Project 1 · Group" },
+    { label: "Demo photos sorted correctly by AI", value: "14 of 14" },
     { label: "AI calls", value: "Timeout + fallback on every call" },
     { label: "Pickup code", value: "6 digits · locks after 5 tries" }
   ],
